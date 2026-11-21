@@ -162,13 +162,10 @@ function renderSessionFrame() {
       <button class="btn ghost round" data-action="quit" aria-label="Zakończ ćwiczenie">✕</button>
       <div class="progress"><div id="bar"></div></div>
       <span class="session-count" id="sessionCount" aria-live="polite"></span>
+      <span class="session-rychu" id="sessionRychu" aria-hidden="true">${rychuSvg("happy", SESSION_RYCHU_SIZE)}</span>
       <b class="session-icon" title="${esc(mode.name)}">${mode.icon}</b>
     </div>
-    <div class="stage" id="stage"></div>
-    <div class="session-rychu" id="sessionRychu" aria-hidden="true">
-      <div class="session-rychu-bubble" id="sessionRychuBubble"></div>
-      <div class="session-rychu-owl" id="sessionRychuOwl">${rychuSvg("happy", SESSION_RYCHU_SIZE)}</div>
-    </div>`;
+    <div class="stage" id="stage"></div>`;
   updateProgressBar();
   renderQuestion();
 }
@@ -206,30 +203,24 @@ function updateProgressBar() {
   if (counter) counter.textContent = `${Math.min(session.done, session.items.length)}/${session.items.length}`;
 }
 
-/** Rychu under the exercise (below the answers / "Sprawdź"): jumps for joy on a good answer, shakes his head sadly on a wrong one. */
-const SESSION_RYCHU_SIZE = 96;
-const RYCHU_HAPPY_WORDS = ["Super!", "Brawo!", "Tak jest!", "Ekstra!", "Świetnie!"];
-const RYCHU_SAD_WORDS = ["Ojej…", "Nic nie szkodzi!", "Następnym razem!", "Głowa do góry!"];
+/** Rychu next to the progress bar: jumps for joy on a good answer, shakes his head sadly on a wrong one. */
+const SESSION_RYCHU_SIZE = 46;
 let rychuReactTimer = 0;
 
 function rychuReact(isCorrect) {
   const holder = $("#sessionRychu");
-  const owl = $("#sessionRychuOwl");
-  const bubble = $("#sessionRychuBubble");
-  if (!holder || !owl) return;
-  owl.innerHTML = rychuSvg(isCorrect ? "cheer" : "sad", SESSION_RYCHU_SIZE);
-  if (bubble) bubble.textContent = shuffle(isCorrect ? RYCHU_HAPPY_WORDS : RYCHU_SAD_WORDS)[0];
-  holder.classList.remove("jump", "shake", "talk");
+  if (!holder) return;
+  holder.innerHTML = rychuSvg(isCorrect ? "cheer" : "sad", SESSION_RYCHU_SIZE);
+  holder.classList.remove("jump", "shake");
   void holder.offsetWidth; // restart the animation
-  holder.classList.add(isCorrect ? "jump" : "shake", "talk");
+  holder.classList.add(isCorrect ? "jump" : "shake");
   clearTimeout(rychuReactTimer);
   rychuReactTimer = setTimeout(() => {
-    const currentHolder = $("#sessionRychu");
-    const currentOwl = $("#sessionRychuOwl");
-    if (!currentHolder || !currentOwl) return;
-    currentOwl.innerHTML = rychuSvg("happy", SESSION_RYCHU_SIZE);
-    currentHolder.classList.remove("jump", "shake", "talk");
-  }, 1400);
+    const current = $("#sessionRychu");
+    if (!current) return;
+    current.innerHTML = rychuSvg("happy", SESSION_RYCHU_SIZE);
+    current.classList.remove("jump", "shake");
+  }, 1300);
 }
 
 function record(item, isCorrect) {

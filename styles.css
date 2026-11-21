@@ -646,7 +646,10 @@ body.kids .mode-group .mode .ico { width: 54px; height: 54px; font-size: 2rem; }
 /* ================= v17: Rychu in exercises, scores, new games ================= */
 @keyframes rychu-jump { 0% { transform: translateY(0); } 30% { transform: translateY(-14px) rotate(-6deg); } 60% { transform: translateY(0) rotate(4deg); } 80% { transform: translateY(-5px); } 100% { transform: translateY(0); } }
 @keyframes rychu-shake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(5deg); } }
-@media (prefers-reduced-motion: reduce) { .session-rychu-owl, .session-rychu-owl svg { animation: none !important; } }
+.session-rychu { display: inline-flex; flex: none; line-height: 0; }
+.session-rychu.jump { animation: rychu-jump .7s ease-out; }
+.session-rychu.shake { animation: rychu-shake .6s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .session-rychu.jump, .session-rychu.shake { animation: none; } }
 
 .shelf-item.locked { opacity: .75; background: var(--bg); }
 .game-best { font-weight: 800; color: var(--primary); }
@@ -670,14 +673,6 @@ body.kids .mode-group .mode .ico { width: 54px; height: 54px; font-size: 2rem; }
 .mole-hole.up .mole, .mole-hole.happy .mole { transform: translateY(0); }
 .mole-hole .carrot { position: absolute; top: 4%; right: 8%; font-size: 1.5rem; animation: pop .3s; }
 
-/* Rychu under the exercise, below the answers / "Sprawdź" (does not block taps) */
-.session-rychu { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 680px; margin: 18px auto 0; pointer-events: none; }
-.session-rychu-owl { line-height: 0; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .18)); }
-.session-rychu-owl svg { animation: bob 3.2s ease-in-out infinite; }
-.session-rychu.jump .session-rychu-owl { animation: rychu-jump .7s ease-out; }
-.session-rychu.shake .session-rychu-owl { animation: rychu-shake .6s ease-in-out; }
-.session-rychu-bubble { order: -1; background: var(--card); color: var(--text); border-radius: 14px; padding: 6px 12px; font-weight: 800; box-shadow: var(--shadow); opacity: 0; transform: scale(.6); transition: opacity .15s, transform .15s; }
-.session-rychu.talk .session-rychu-bubble { opacity: 1; transform: scale(1); }
 .score-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .score-grid .score-card { margin-bottom: 0; }
 .score-card h3 { margin: 0 0 6px; }
