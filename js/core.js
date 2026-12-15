@@ -851,7 +851,8 @@ const unitsForGrade = (grade, extra = false) =>
   PATH_UNITS.filter(unit => unit.grade === grade && extraIds.has(unit.id) === extra);
 
 // Render silent picture prompts without changing the saved step or the source data.
-const stepExercisesFor = (stepData) => (state.settings.noSound ? stepData.exercises.filter((exercise) => exercise.t !== "pic") : stepData.exercises);
+/** Quiet mode: "listen and tap the picture" tasks become "read the word and tap the picture", so every lesson still works. */
+const stepExercisesFor = (stepData) => (state.settings.noSound ? stepData.exercises.map((exercise) => (exercise.t === "pic" ? { ...exercise, t: "visual" } : exercise)) : stepData.exercises);
 const isUnitAvailable = (unit) => unit.steps.some((stepData) => stepExercisesFor(stepData).length >= 3);
 const availableUnitsForGrade = (grade) => unitsForGrade(grade).filter(isUnitAvailable);
 

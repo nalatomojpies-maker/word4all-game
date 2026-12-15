@@ -33,7 +33,7 @@ function renderLearn() {
       ${GRADE_INFO.map((entry) => `<button class="chip ${entry.id === grade ? "active" : ""}" data-action="learnGrade" data-grade="${entry.id}">${entry.emoji} ${entry.id === 0 ? "0" : entry.id}${entry.id === currentGrade() ? " ★" : ""}</button>`).join("")}
     </div>
     <p class="muted center-text">${info.label} · ścieżka szkolna · zaliczone kroki: <b>${passedSteps}/${totalSteps}</b></p>
-    ${units.length === 0 && state.settings.noSound ? `<section class="card"><p>🔇 Tryb „Brak dźwięku” jest włączony. Zadania tej klasy wymagają słuchania, więc są ukryte. Możesz wyłączyć tryb w Profilu.</p></section>` : ""}
+    ${grade === 0 && state.settings.noSound ? `<section class="card"><p>🔇 Tryb cichy jest włączony. Dopasuj napis z karty do obrazka. Jeśli jeszcze nie czytasz, poproś o pomoc w rozpoznawaniu napisów.</p></section>` : ""}
     <section class="grid lessons">
       ${units.map((unit) => {
         const passed = unitPassedCount(unit);
