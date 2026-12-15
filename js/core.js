@@ -500,7 +500,7 @@ const aliases = [
   ]
 ];
 // Synonyms whose Polish prompt is the same ("szukać", "las", "podróż") – typing either English word is correct.
-aliases.push(["look for", "search"], ["forest", "wood"], ["journey", "trip"]);
+aliases.push(["look for", "search"], ["forest", "wood"], ["journey", "trip"], ["present", "gift"], ["coast", "seaside"]);
 
 const equivalentAnswers = new Map();
 for (const group of aliases) {

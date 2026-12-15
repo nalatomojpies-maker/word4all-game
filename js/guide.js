@@ -75,7 +75,7 @@ const GUIDE_SECTIONS = [
   {
     id: "learn", icon: "🎓", title: "Nauka – lekcje gramatyki", shot: "learn",
     html: `<p class="guide-lead">Zakładka <b>Nauka</b> to ścieżka lekcji dla każdej klasy – np. „to be”, Present Simple, czasy przeszłe.</p>
-      ${gFacts([["Temat", "kilka kroków"], ["Krok", "karta z wyjaśnieniem Rycha i przykładami, potem ćwiczenie"], ["Zaliczenie", "co najmniej <b>70%</b> dobrych odpowiedzi"], ["Kolejny krok", "otwiera się po zaliczeniu poprzedniego"]])}
+      ${gFacts([["Temat", "kilka kroków"], ["Krok", "karta z wyjaśnieniem Rycha i przykładami, potem ćwiczenie"], ["Zaliczenie", "co najmniej <b>70%</b> dobrych odpowiedzi"], ["Kolejny krok", "otwiera się po zaliczeniu poprzedniego"], ["Dla chętnych", "w klasach 7–8 sekcja <b>„Angielski dodatkowy”</b> (used to, second conditional, mowa zależna) – nie wlicza się do ukończenia klasy"]])}
       ${gTip("Można wybrać niższą klasę, żeby powtórzyć wcześniejsze tematy.")}`,
   },
   {

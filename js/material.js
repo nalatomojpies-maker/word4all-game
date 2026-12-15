@@ -60,12 +60,12 @@ function materialWordsHtml() {
 function materialLessonsHtml() {
   const grades = materialGrades();
   const html = grades.map((grade) => {
-    const units = unitsForGrade(grade);
+    const units = [...unitsForGrade(grade), ...unitsForGrade(grade, true)];
     if (!units.length) return "";
     return `<h3 class="mat-grade">${GRADE_INFO[grade].emoji} ${GRADE_INFO[grade].label}</h3>
-      ${units.map((unit) => `<div class="mat-lesson">
+      ${units.map((unit) => `${extraIds.has(unit.id) && unit === unitsForGrade(grade, true)[0] ? `<p class="mat-extra muted small">➕ <b>Angielski dodatkowy – dla chętnych</b> (nie wlicza się do ukończenia klasy)</p>` : ""}<div class="mat-lesson">
         <span class="lesson-ico">${unit.icon}</span>
-        <div><b>${esc(unit.title)}</b><small class="muted">${esc(unit.summary)} · ${unitPassedCount(unit)}/${unit.steps.length} kroków</small></div>
+        <div><b>${esc(unit.title)}</b>${extraIds.has(unit.id) ? ` <span class="mat-extra-tag">dodatkowe</span>` : ""}<small class="muted">${esc(unit.summary)} · ${unitPassedCount(unit)}/${unit.steps.length} kroków</small></div>
         <button class="btn" data-action="materialOpenUnit" data-id="${unit.id}">Otwórz</button></div>`).join("")}`;
   }).join("");
   return html || `<p class="muted">W tym zakresie nie ma lekcji.</p>`;
@@ -146,7 +146,7 @@ function practiceMaterialTopic(topicId) {
 function printMaterial() {
   const { words, groups } = materialWordGroups();
   const { range, topics } = materialRangeText();
-  const lessons = materialGrades().flatMap((grade) => unitsForGrade(grade).map((unit) => ({ grade, unit })));
+  const lessons = materialGrades().flatMap((grade) => [...unitsForGrade(grade), ...unitsForGrade(grade, true)].map((unit) => ({ grade, unit })));
   const name = state.settings.name ? ` – ${esc(state.settings.name)}` : "";
   const date = new Date().toLocaleDateString("pl-PL");
   const html = `<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>WORD4ALL – materiał</title>
@@ -166,7 +166,7 @@ function printMaterial() {
     <div class="cols">${groups.map(({ topic, list }) => `<div class="topic"><h2>${topic.icon} ${esc(topic.name)} <span class="muted">(${list.length})</span></h2>
       <table>${list.map((word) => `<tr><td class="en">${esc(word.en)}</td><td>${esc(word.pl)}</td></tr>`).join("")}</table></div>`).join("")}</div>
     ${lessons.length ? `<h2>🎓 Lekcje</h2><ul class="lessons">${lessons.map(({ grade, unit }) =>
-      `<li><b>${esc(unit.title)}</b> <span class="muted">– ${esc(unit.summary)} (${esc(GRADE_INFO[grade].label)})</span></li>`).join("")}</ul>` : ""}
+      `<li><b>${esc(unit.title)}</b> <span class="muted">– ${esc(unit.summary)} (${esc(GRADE_INFO[grade].label)}${extraIds.has(unit.id) ? ", dodatkowe – dla chętnych" : ""})</span></li>`).join("")}</ul>` : ""}
     </body></html>`;
   const old = document.getElementById("printFrame");
   if (old) old.remove();
