@@ -97,7 +97,7 @@ unit("g1-hi", 1, "💬", "Hello! – zwroty", "Powitania i grzeczne słowa", [
     ["**Hello!** albo **Hi!** – cześć (gdy się spotykamy)", "**Goodbye!** albo **Bye!** – do widzenia, pa (gdy wychodzimy)"],
     [["Hello!", "Cześć!"], ["Hi, Tom!", "Cześć, Tomku!"], ["Goodbye!", "Do widzenia!"]],
     { intro: "Gdy kogoś spotykasz, mówisz Hello. Gdy wychodzisz, mówisz Goodbye. Proste!", scene: [["👋🙂", "**Hello!** – na powitanie"], ["🙂👋🚪", "**Goodbye!** – na pożegnanie"]] }), [
-    choice("Spotykasz kolegę rano. Co mówisz?", "Hello!", "Goodbye!", "Sorry!"),
+    choice("Witasz kolegę rano. Co mówisz?", "Hello!", "Goodbye!", "Sorry!"),
     choice("Wychodzisz ze szkoły. Co mówisz?", "Goodbye!", "Hello!", "Please!"),
     choice("Co znaczy „Hi!”?", "Cześć!", "Dziękuję!", "Do widzenia!"),
     choice("Co znaczy „Bye!”?", "Pa! / Do widzenia!", "Dziękuję!", "Przepraszam!"),
@@ -134,17 +134,17 @@ unit("g2-numbers", 2, "🔢", "Liczby 11–20", "Eleven, twelve…", [
 ]);
 unit("g2-am", 2, "🧍", "I am, you are, he is", "Czasownik „być” – pierwsze zdania", [
   step("g2-am.1", "I am, you are", card(
-    ["**I am** – jestem. Krócej: **I'm**.", "**You are** – jesteś. Krócej: **you're**."],
-    [["I am Tom.", "Jestem Tomek."], ["You are my friend.", "Jesteś moim przyjacielem."], ["I'm happy.", "Jestem szczęśliwy."]],
-    { intro: "Słowo „być” po angielsku zmienia się jak kameleon. Przy I zawsze jest am!",
+    ["**I am** – jestem. Krócej: **I'm**.", "**You are** – jesteś, a do kilku osób – jesteście. Krócej: **you're**."],
+    [["I am Tom.", "Mam na imię Tom."], ["You are my friend.", "Jesteś moim przyjacielem."], ["I'm happy.", "Jestem szczęśliwy."]],
+    { intro: "Słowo „być” po angielsku zmienia się jak kameleon. W czasie teraźniejszym przy I mówimy am!",
       pattern: [pat("🙋", "S:I", "V:am", "R:happy."), pat("👉", "S:You", "V:are", "R:my friend.")] }), [
     choice("I ___ a boy.", "am", "is", "are"), choice("You ___ my friend.", "are", "am", "is"),
     choice("I ___ happy.", "am", "are", "is"), choice("You ___ tall.", "are", "am", "is"),
   ]),
   step("g2-am.2", "He is, she is, it is", card(
-    ["**He is** – on jest (o chłopcu, panu)", "**She is** – ona jest (o dziewczynce, pani)", "**It is** – to jest (o rzeczy albo zwierzątku)"],
+    ["**He is** – on jest (o chłopcu, panu)", "**She is** – ona jest (o dziewczynce, pani)", "**It is** – to jest (o rzeczy lub zwierzęciu, gdy nie podajemy jego płci)"],
     [["He is a boy.", "On jest chłopcem."], ["She is a girl.", "Ona jest dziewczynką."], ["It is a dog.", "To jest pies."]],
-    { intro: "Przy he, she i it zawsze mówimy is.", scene: [["👦", "**he** – on"], ["👧", "**she** – ona"], ["🐶", "**it** – ono / to"]],
+    { intro: "W czasie teraźniejszym przy he, she i it mówimy is.", scene: [["👦", "**he** – on"], ["👧", "**she** – ona"], ["🐶", "**it** – ono / to"]],
       pattern: [pat("👦", "S:He", "V:is", "R:a boy."), pat("👧", "S:She", "V:is", "R:a girl.")] }), [
     choice("She ___ my mum.", "is", "are", "am"), choice("He ___ a teacher.", "is", "are", "am"),
     choice("It ___ a cat.", "is", "am", "are"), choice("My dog ___ big.", "is", "are", "am"),
@@ -194,7 +194,7 @@ unit("g2-name", 2, "🙋", "Poznajemy się", "Jak masz na imię? Jak się masz?"
     ["**Good morning!** – Dzień dobry! (rano)", "**Good night!** – Dobranoc! (przed snem)"],
     [["Good morning!", "Dzień dobry!"], ["Good night!", "Dobranoc!"]],
     { intro: "Rano mówimy Good morning, a wieczorem przed snem Good night.", scene: [["🌞", "**Good morning!**"], ["🌙😴", "**Good night!**"]] }), [
-    choice("Rano mówisz:", "Good morning!", "Good night!", "Goodbye!"),
+    choice("Witasz się rano. Co mówisz?", "Good morning!", "Good night!", "Goodbye!"),
     choice("Idziesz spać. Mówisz:", "Good night!", "Good morning!", "Hello!"),
     choice("Co znaczy „Good morning!”?", "Dzień dobry!", "Dobranoc!", "Do widzenia!"),
     choice("Co znaczy „Good night!”?", "Dobranoc!", "Dzień dobry!", "Cześć!"),
@@ -229,15 +229,15 @@ unit("g2-ihave", 2, "🎒", "I have got…", "Co mamy", [
 // ====================== GRADE 3 – first rules ======================
 unit("g3-aan", 3, "🅰️", "a / an", "Przedimek: a czy an?", [
   step("g3-aan.1", "a czy an?", card(
-    ["**a** – przed słowem, które zaczyna się od spółgłoski: a dog, a book", "**an** – przed słowem, które zaczyna się od samogłoski a, e, i, o, u: an apple, an egg", "Słówko a / an stawiamy przed jedną rzeczą. Po polsku go nie tłumaczymy."],
+    ["**a** – przed dźwiękiem spółgłoski: a dog, a book", "**an** – przed dźwiękiem samogłoski: an apple, an egg", "Użyj a lub an, gdy mówisz o jednej, bliżej nieokreślonej osobie, rzeczy lub jednym zwierzęciu. Zwykle nie tłumaczymy go osobno."],
     [["I have got a dog.", "Mam psa."], ["I have got an apple.", "Mam jabłko."], ["This is an egg.", "To jest jajko."], ["It is a book.", "To jest książka."]],
-    { intro: "Spróbuj powiedzieć „a apple” – trudno, prawda? Dlatego przed a, e, i, o, u mówimy an.", scene: [["🐶", "**a** dog"], ["📖", "**a** book"], ["🍎", "**an** apple"], ["🥚", "**an** egg"]] }), [
+    { intro: "Posłuchaj początku słowa. Liczy się wymowa, nie litera: an apple, a dog.", scene: [["🐶", "**a** dog"], ["📖", "**a** book"], ["🍎", "**an** apple"], ["🥚", "**an** egg"]] }), [
     choice("I have got ___ apple.", "an", "a"), choice("This is ___ dog.", "a", "an"), choice("I can see ___ elephant.", "an", "a"), choice("Take ___ umbrella, please.", "an", "a"),
   ]),
 ]);
 unit("g3-plural", 3, "➕", "Liczba mnoga", "Jeden pies – dwa psy", [
   step("g3-plural.1", "Dodajemy -s, -es, -ies", card(
-    ["Zwykle dodajemy **-s**: book → books, cat → cats", "Po s, x, ch, sh dodajemy **-es**: box → boxes, bus → buses, watch → watches", "Gdy przed y jest spółgłoska: **y → ies**: baby → babies"],
+    ["Zwykle dodajemy **-s**: book → books, cat → cats", "Po s, x, ch, sh zwykle dodajemy **-es**: box → boxes, bus → buses, watch → watches", "Gdy przed y jest spółgłoska: **y → ies**: baby → babies"],
     [["I have got one book and two notebooks.", "Mam jedną książkę i dwa zeszyty."], ["There are two boxes on the table.", "Na stole są dwa pudełka."], ["The babies are sleeping.", "Niemowlęta śpią."]],
     { intro: "Gdy coś jest więcej niż jedno, na końcu słowa zwykle dopisujemy -s.", scene: [["🐱 → 🐱🐱", "cat → cat**s**"], ["📦 → 📦📦", "box → box**es**"], ["👶 → 👶👶", "baby → bab**ies**"]] }), [
     gap("I have got two ___. (cat)", "cats"), gap("There are three ___ in my room. (box)", "boxes"), gap("The ___ are sleeping. (baby)", "babies"), gap("I can see two ___ in the street. (bus)", "buses"),
@@ -252,18 +252,18 @@ unit("g3-plural", 3, "➕", "Liczba mnoga", "Jeden pies – dwa psy", [
 ]);
 unit("g3-thisis", 3, "👉", "This, that, these, those", "To jest – tamto", [
   step("g3-thisis.1", "This is, that is", card(
-    ["**This is** – to jest (blisko mnie, mogę dotknąć)", "**That is** – tamto jest / to tam (daleko ode mnie)"],
+    ["**This is** – to jest (blisko mnie)", "**That is** – tamto jest / to tam (daleko ode mnie)"],
     [["This is a ball.", "To jest piłka."], ["That is a tree.", "Tamto to drzewo."]],
     { intro: "This – to, co blisko. That – to, co daleko. Pokaż palcem!", scene: [["🧒⚽", "**this** – blisko"], ["🧒 · · · · 🌳", "**that** – daleko"]] }), [
     choice("Trzymasz piłkę w ręce: ___ is a ball.", "This", "That"), choice("Pokazujesz drzewo daleko: ___ is a tree.", "That", "This"),
-    choice("___ is my bag. (mam go przy sobie)", "This", "That"), choice("___ is a bird. (na dachu, daleko)", "That", "This"),
+    choice("___ is my bag. (trzymam tę torbę w ręce)", "This", "That"), choice("___ is a bird. (na dachu, daleko)", "That", "This"),
   ]),
   step("g3-thisis.2", "These are, those are", card(
     ["**These are** – to są (kilka rzeczy blisko)", "**Those are** – tamte są / to tam (kilka rzeczy daleko)"],
     [["These are my shoes.", "To są moje buty."], ["Those are birds.", "Tamte to ptaki."]],
     { intro: "Gdy rzeczy jest więcej: this zmienia się w these, a that w those.", scene: [["🧒👟👟", "**these** – blisko"], ["🧒 · · · · 🐦🐦", "**those** – daleko"]] }), [
     choice("___ are my shoes. (mam je przy sobie)", "These", "Those"), choice("___ are birds. (daleko, na niebie)", "Those", "These"),
-    choice("___ are my books. (na moim biurku)", "These", "Those"), choice("___ are trees. (daleko w parku)", "Those", "These"),
+    choice("___ are my books. (tuż obok mnie)", "These", "Those"), choice("___ are trees. (daleko w parku)", "Those", "These"),
   ]),
 ]);
 unit("g3-can", 3, "💪", "I can…", "Co umiemy zrobić", [
@@ -273,13 +273,13 @@ unit("g3-can", 3, "💪", "I can…", "Co umiemy zrobić", [
     { intro: "Pochwal się, co potrafisz! I can…", scene: [["🏊", "I can **swim**."], ["💃", "She can **dance**."], ["🐦", "Birds can **fly**."]],
       pattern: [pat("💪", "S:I / She", "H:can", "V:swim.")], mistake: ["She can swims.", "She can swim."] }), [
     choice("I can ___.", "swim", "swims", "to swim"), choice("Umiem skakać:", "I can jump.", "I can jumps.", "I jump can."),
-    choice("Birds can ___.", "fly", "flying", "flies"), choice("She can ___ the guitar.", "play", "plays", "playing"),
+    choice("Most birds can ___.", "fly", "flying", "flies"), choice("She can ___ the guitar.", "play", "plays", "playing"),
   ]),
   step("g3-can.2", "Can't i pytania", card(
     ["**can't** – nie umiem, nie mogę", "Pytanie: **Can you…?** – Czy umiesz…?", "Odpowiedź: **Yes, I can.** / **No, I can't.**"],
     [["I can't fly.", "Nie umiem latać."], ["Can you swim?", "Czy umiesz pływać?"], ["Yes, I can.", "Tak, umiem."]],
     { intro: "Żeby zapytać, postaw can na początku zdania.", pattern: [pat("👎", "S:I", "N:can't", "V:fly."), pat("❓", "H:Can", "S:you", "V:swim?")] }), [
-    choice("Penguins ___ fly.", "can't", "can", "cans"), choice("___ you swim?", "Can", "Are", "Do"),
+    choice("Penguins ___ fly.", "can't", "can", "cans"), choice("___ you swim? (Czy umiesz pływać?)", "Can", "Are", "Do"),
     choice("Can you run? Yes, I ___.", "can", "am", "do"), choice("Co znaczy „I can't”?", "nie umiem / nie mogę", "umiem", "nie lubię"),
   ]),
 ]);
@@ -289,7 +289,7 @@ unit("g3-inon", 3, "📦", "in, on, under…", "Gdzie to jest?", [
     [["The cat is in the box.", "Kot jest w pudełku."], ["The book is on the table.", "Książka jest na stole."], ["The ball is under the chair.", "Piłka jest pod krzesłem."]],
     { intro: "Gdzie schował się kot? Zobacz obrazki!", illus: "prepPlace" }), [
     choice("The cat is ___ the box. (w pudełku)", "in", "on", "under"), choice("The book is ___ the table. (na stole)", "on", "in", "under"),
-    choice("The ball is ___ the chair. (pod krzesłem)", "under", "on", "in"), choice("The fish is ___ the water.", "in", "on", "under"),
+    choice("The ball is ___ the chair. (pod krzesłem)", "under", "on", "in"), choice("The fish is ___ the water. (w wodzie)", "in", "on", "under"),
   ]),
   step("g3-inon.2", "next to, behind, in front of", card(
     ["**next to** – obok", "**behind** – za", "**in front of** – przed"],

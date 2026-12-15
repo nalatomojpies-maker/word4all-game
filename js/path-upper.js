@@ -3,19 +3,19 @@
 // ====================== GRADE 6 ======================
 unit("pastirregular", 6, "🔀", "Past Simple – nieregularne", "go → went, see → saw", [
   step("pastirregular.1", "Formy nieregularne", card(
-    ["Wiele ważnych czasowników **nie dostaje -ed**. Mają własną formę przeszłą, którą trzeba zapamiętać.", "Tej formy używamy tylko w zdaniu twierdzącym: I **went** home."],
+    ["Wiele ważnych czasowników **nie dostaje -ed**. Mają własną formę przeszłą, którą trzeba zapamiętać.", "Tej formy używamy w twierdzeniu: I **went** home. Po did i didn’t używamy formy podstawowej. W pytaniu o wykonawcę: Who went home?"],
     [["I went to the cinema yesterday.", "Wczoraj poszedłem do kina."], ["She had pizza for dinner.", "Na kolację zjadła pizzę."], ["We saw a lion at the zoo.", "W zoo widzieliśmy lwa."]],
     { intro: "Czasowniki nieregularne to buntownicy – nie chcą -ed. Najlepiej uczyć się ich jak wierszyka: go – went, see – saw…",
       timeline: ["past"],
       table: { head: ["Podstawowa", "Past Simple", "Po polsku"], rows: [["go", "went", "iść, jechać"], ["have", "had", "mieć"], ["see", "saw", "widzieć"], ["eat", "ate", "jeść"], ["buy", "bought", "kupować"], ["make", "made", "robić"], ["take", "took", "brać"], ["come", "came", "przychodzić"], ["write", "wrote", "pisać"], ["drink", "drank", "pić"]] },
       mistake: ["I goed to school.", "I went to school."] }), [
-    choice("Yesterday I ___ to the cinema.", "went", "go", "goed"), gap("She ___ (have) pizza for dinner.", "had"),
-    gap("We ___ (see) a lion at the zoo.", "saw"), choice("He ___ a new bike last week.", "bought", "buyed", "buy"),
+    choice("Yesterday I ___ to the cinema.", "went", "go", "goed"), gap("She ___ (have) pizza for dinner yesterday.", "had"),
+    gap("We ___ (see) a lion at the zoo yesterday.", "saw"), choice("He ___ a new bike last week.", "bought", "buyed", "buy"),
   ]),
   step("pastirregular.2", "Przeczenia i pytania", card(
-    ["Przeczenia i pytania robimy tak samo jak przy regularnych: **did / didn't + czasownik bez zmian**.", "I didn't **go**. Did you **go**? Forma went chowa się, bo przeszłość pokazuje już did."],
+    ["Przeczenia tworzymy z **didn't + formą podstawową**. W większości pytań używamy **did + osoba + forma podstawowa**.", "I didn't **go**. Did you **go**? Forma went chowa się, bo przeszłość pokazuje już did."],
     [["She didn't drink her milk.", "Nie wypiła swojego mleka."], ["Did you see the film?", "Czy widziałeś ten film?"]],
-    { intro: "Dobra wiadomość: w pytaniach i przeczeniach nie musisz pamiętać trudnych form!",
+    { intro: "Po did i didn’t użyj formy podstawowej. Pytanie o wykonawcę jest inne: Who went home?",
       pattern: [pat("➖", "S:She", "N:didn't", "V:drink", "R:her milk."), pat("❓", "H:Did", "S:you", "V:see", "R:the film?")], mistake: ["Did you saw the film?", "Did you see the film?"] }), [
     choice("Did you ___ the film?", "see", "saw", "seen"), choice("She didn't ___ milk.", "drink", "drank", "drinks"),
     gap("___ he make a cake? No, he didn't.", "Did"), ord("Did you see the film?", "Czy widziałeś ten film?"),
@@ -23,7 +23,7 @@ unit("pastirregular", 6, "🔀", "Past Simple – nieregularne", "go → went, s
   step("pastirregular.3", "Więcej czasowników", card(["Kolejne ważne formy: sleep – **slept**, swim – **swam**, run – **ran**, meet – **met**, give – **gave**.", "Ćwicz je też w trybie **Czasowniki nieregularne** na ekranie Trening."],
     [["I wrote an email to my friend.", "Napisałem e-mail do przyjaciela."], ["They ate all the cake.", "Zjedli całe ciasto."]],
     { intro: "Im więcej form znasz, tym ciekawiej opowiesz o weekendzie!" }), [
-    gap("They ___ (eat) all the cake.", "ate"), gap("I ___ (write) an email yesterday.", "wrote"),
+    gap("They ___ (eat) all the cake yesterday.", "ate"), gap("I ___ (write) an email yesterday.", "wrote"),
     gap("Tom ___ (swim) in the sea last summer.", "swam"), choice("We ___ home at 5 o'clock yesterday.", "came", "come", "comed"),
   ]),
 ]);
@@ -36,22 +36,22 @@ unit("will", 6, "🔮", "Future: will", "Przewidywania, obietnice, decyzje", [
       when: "Gdy **przewidujemy** przyszłość (I think…), coś **obiecujemy** albo **decydujemy w tej chwili**.", timeline: ["future"],
       pattern: [pat("➕", "S:It", "H:will", "V:rain", "R:tomorrow.")], signals: ["tomorrow – jutro", "next week – w przyszłym tygodniu", "soon – wkrótce", "I think… – myślę, że…", "probably – prawdopodobnie"],
       mistake: ["She wills win.", "She will win."] }), [
-    choice("It ___ rain tomorrow.", "will", "wills", "is"), gap("I think she ___ win the match.", "will"),
-    choice("He will ___ 12 next month.", "be", "is", "am"), gap("I think we ___ (visit) our aunt tomorrow.", "will visit"),
+    choice("It ___ rain tomorrow.", "will", "wills", "is"), gap("I think she ___ win the match. (Future Simple)", "will"),
+    choice("He will ___ 12 next month.", "be", "is", "am"), gap("I think we ___ (visit) our aunt tomorrow. (Future Simple)", "will visit"),
   ]),
   step("will.2", "Won't i pytania", card(
     ["Przeczenie: **won't** (= will not).", "Pytanie: **Will + osoba + czasownik?** Will you come?", "Krótkie odpowiedzi: **Yes, I will.** / **No, I won't.**"],
     [["I won't be late.", "Nie spóźnię się."], ["Will you help me, please?", "Pomożesz mi, proszę?"]],
-    { intro: "Won't brzmi jak „łont”, a znaczy „nie będzie / nie zrobię”.",
+    { intro: "Won't znaczy „nie będzie / nie zrobię”. Posłuchaj wymowy: nie myl z want (chcieć).",
       pattern: [pat("➖", "S:I", "N:won't", "V:be", "R:late."), pat("❓", "H:Will", "S:you", "V:help", "R:me?")] }), [
-    choice("We ___ go to the cinema tomorrow. (przeczenie)", "won't", "don't", "aren't"), gap("___ you help me, please?", "Will"),
-    choice("Will they come? Yes, they ___.", "will", "do", "are"), gap("I ___ forget your birthday. (przeczenie)", "won't/will not"),
+    choice("We ___ go to the cinema tomorrow. (przeczenie, Future Simple)", "won't", "don't", "aren't"), gap("___ you help me, please? (użyj will)", "Will"),
+    choice("Will they come? Yes, they ___.", "will", "do", "are"), gap("I ___ forget your birthday. (przeczenie, Future Simple)", "won't/will not"),
   ]),
   step("will.3", "Decyzje i obietnice", card(
     ["Gdy decydujesz **w tej samej chwili**: It's hot. I'll open the window.", "Gdy coś **obiecujesz**: I won't forget!"],
     [["I will open the window.", "Otworzę okno."], ["I won't forget your birthday.", "Nie zapomnę o twoich urodzinach."]],
     { intro: "Ktoś potrzebuje pomocy? Szybka decyzja – I'll help you!", scene: [["🥵🪟", "It's hot. **I'll open** the window."], ["🤝", "**I won't forget!**"]] }), [
-    choice("It's hot. I ___ open the window.", "will", "am", "does"), choice("I promise I ___ tell anyone.", "won't", "don't", "am not"),
+    choice("It's hot. I ___ open the window.", "will", "am", "does"), choice("I promise I ___ tell anyone. (obietnica na przyszłość)", "won't", "don't", "am not"),
     ord("I will open the window.", "Otworzę okno."), ord("I won't forget your birthday.", "Nie zapomnę o twoich urodzinach."),
   ]),
 ]);
@@ -61,25 +61,25 @@ unit("goingto", 6, "🗓️", "Future: going to", "Plany i zamiary", [
     ["Budowa: **am / is / are + going to + czasownik bez zmian**.", "Też wtedy, gdy **widzimy znaki**, że coś zaraz się stanie: Look at the clouds! It's going to rain."],
     [["I am going to visit my grandma.", "Zamierzam odwiedzić babcię."], ["Look at the clouds! It is going to rain.", "Spójrz na chmury! Zanosi się na deszcz."]],
     { intro: "Going to to Twój kalendarz z planami. Decyzja zapadła już wcześniej!",
-      when: "Gdy mówimy o **planach i zamiarach** albo o czymś, co **na pewno zaraz się stanie**, bo widać znaki.", timeline: ["plan"],
+      when: "Gdy mówimy o **planach i zamiarach** albo przewidujemy zdarzenie na podstawie obecnych oznak.", timeline: ["plan"],
       pattern: [pat("➕", "S:I", "H:am going to", "V:visit", "R:my grandma.")], signals: ["tonight – dziś wieczorem", "tomorrow – jutro", "next week – w przyszłym tygodniu", "this summer – tego lata"] }), [
     choice("I ___ visit my grandma tomorrow.", "am going to", "will going to", "go to"), choice("She ___ buy a present.", "is going to", "are going to", "going to"),
-    gap("We ___ going to play football.", "are"), choice("Look at the clouds! It ___ rain.", "is going to", "will going to", "goes to"),
+    gap("We ___ going to play football. (obecny plan)", "are"), choice("Look at the clouds! It ___ rain.", "is going to", "will going to", "goes to"),
   ]),
   step("goingto.2", "Przeczenia i pytania", card(
     ["Przeczenie: **am not / isn't / aren't going to**.", "Pytanie: **Are you going to…?** Odpowiedź: **Yes, I am.** / **No, I'm not.**"],
     [["They aren't going to go on holiday.", "Nie zamierzają jechać na wakacje."], ["Are you going to watch TV tonight?", "Czy zamierzasz oglądać telewizję dziś wieczorem?"]],
     { intro: "Tak jak przy am, is, are – w pytaniu zamieniamy kolejność.",
       pattern: [pat("❓", "H:Are", "S:you", "H:going to", "V:watch", "R:TV?")] }), [
-    choice("They ___ going to go on holiday. (przeczenie)", "aren't", "isn't", "don't"), gap("___ you going to watch TV tonight?", "Are"),
+    choice("They ___ going to go on holiday. (przeczenie)", "aren't", "isn't", "don't"), gap("___ you going to watch TV tonight? (obecny plan)", "Are"),
     gap("I am ___ going to cook dinner. (przeczenie)", "not"), choice("What are you going to ___?", "do", "doing", "did"),
   ]),
   step("goingto.3", "Will czy going to?", card(
-    ["**going to** – plan zrobiony **wcześniej**: I've decided. I'm going to buy a bike.", "**will** – decyzja **w tej chwili** albo przewidywanie: The phone is ringing. I'll answer it."],
+    ["**going to** – często plan podjęty **wcześniej**: I've decided. I'm going to buy a bike.", "**will** – decyzja **w tej chwili** albo przewidywanie: The phone is ringing. I'll answer it."],
     [["I'm going to buy a bike.", "Zamierzam kupić rower."], ["The phone is ringing. I'll answer it.", "Telefon dzwoni. Odbiorę."], ["What are you going to do?", "Co zamierzasz zrobić?"]],
     { intro: "Zapytaj siebie: czy to mój wcześniejszy plan, czy decyzja w tej sekundzie?", timeline: ["plan", "future"] }), [
-    choice("I've decided: I ___ buy a new bike.", "am going to", "will"), choice("The phone is ringing. – I ___ answer it.", "will", "am going to"),
-    gap("My sister ___ going to be a doctor.", "is"), ord("What are you going to do?", "Co zamierzasz zrobić?"),
+    choice("I've decided: I ___ buy a new bike. (użyj going to)", "am going to", "will"), choice("The phone is ringing. – I ___ answer it. (decyzja w chwili mówienia: użyj will)", "will", "am going to"),
+    gap("My sister ___ going to be a doctor. (obecny plan)", "is"), ord("What are you going to do?", "Co zamierzasz zrobić?"),
   ]),
 ]);
 
@@ -94,14 +94,14 @@ unit("comparatives", 6, "📈", "Stopniowanie przymiotników", "taller, the tall
     gap("My bag is ___ (heavy) than yours.", "heavier"), gap("Summer is ___ (hot) than spring.", "hotter"),
   ]),
   step("comparatives.2", "Długie przymiotniki", card(
-    ["Dłuższe przymiotniki (zwykle z 2 lub więcej sylabami, ale nie te na -y): **more** i **the most**.", "beautiful → more beautiful → the most beautiful", "interesting → more interesting → the most interesting"],
+    ["Przy trzech lub więcej sylabach zwykle używamy **more** i **the most**. Przy dwóch zależy to od słowa, np. more famous, happier. Czasem pasują obie formy, np. cleverer i more clever – bystrzejszy.", "beautiful → more beautiful → the most beautiful", "interesting → more interesting → the most interesting"],
     [["English is more interesting than maths.", "Angielski jest ciekawszy niż matematyka."], ["She is the most famous singer in Poland.", "Ona jest najsłynniejszą piosenkarką w Polsce."]],
     { intro: "Długie słowo + -er brzmi dziwnie. Dlatego mówimy more i the most!", mistake: ["beautifuller", "more beautiful"] }), [
     choice("English is ___ interesting than maths.", "more", "most", "very"), choice("She is the ___ singer in Poland.", "most famous", "more famous", "famousest"),
-    choice("This film is ___ exciting than that one.", "more", "most", "much"), gap("It is the ___ (dangerous) animal here.", "most dangerous"),
+    choice("This film is ___ exciting than that one.", "more", "most", "much"), gap("It is the ___ (dangerous) animal here. (najbardziej niebezpieczne)", "most dangerous"),
   ]),
   step("comparatives.3", "Nieregularne", card(
-    ["Trzy wyjątki do zapamiętania: **good → better → the best**, **bad → worse → the worst**, **far → further → the furthest**.", "Po stopniu wyższym mówimy **than** (niż)."],
+    ["Trzy wyjątki do zapamiętania: **good → better → the best**, **bad → worse → the worst**, **far → further → the furthest**.", "Przy porównaniu odległości pasują też **farther** i **the farthest**. Gdy podajemy drugi element porównania, używamy **than** (niż)."],
     [["He is better than me at tennis.", "On jest lepszy ode mnie w tenisie."], ["Elephants are the biggest animals on land.", "Słonie są największymi zwierzętami lądowymi."]],
     { intro: "Good i bad to łobuziaki – zmieniają się całe!", scene: [["👍", "good → **better** → **the best**"], ["👎", "bad → **worse** → **the worst**"]] }), [
     gap("He is ___ (good) than me at tennis.", "better"), choice("The weather is ___ today than yesterday. (bad)", "worse", "worst", "badder"),
@@ -115,22 +115,22 @@ unit("modals", 6, "🚦", "must, mustn't, should", "Obowiązek, zakaz, rada", [
     [["You must wear a helmet.", "Musisz nosić kask."], ["You mustn't run here.", "Tu nie wolno biegać."]],
     { intro: "Jak znaki drogowe: must to nakaz, mustn't to zakaz!", scene: [["🟢⛑️", "You **must** wear a helmet."], ["⛔🏃", "You **mustn't** run here."]],
       pattern: [pat("➕", "S:You", "H:must", "V:wear", "R:a helmet."), pat("⛔", "S:You", "N:mustn't", "V:run", "R:here.")] }), [
-    choice("You ___ wear a helmet. It's the rule.", "must", "mustn't", "can"), choice("You ___ run in the corridor. It's forbidden.", "mustn't", "must", "don't"),
-    choice("Co znaczy „You mustn't run here”?", "Tu nie wolno biegać.", "Nie musisz tu biegać.", "Musisz tu biegać."), gap("You ___ be late for school. (zakaz)", "mustn't/must not"),
+    choice("You ___ wear a helmet. (obowiązek noszenia kasku)", "must", "mustn't", "can"), choice("You ___ run in the corridor. It's forbidden.", "mustn't", "must", "don't"),
+    choice("Co znaczy „You mustn't run here”?", "Tu nie wolno biegać.", "Nie musisz tu biegać.", "Musisz tu biegać."), gap("You ___ be late for school. (zakaz z must)", "mustn't/must not"),
   ]),
   step("modals.2", "should", card(
     ["**should** – powinieneś (dobra rada): You should drink more water.", "Przeczenie: **shouldn't** – nie powinieneś."],
     [["You should drink more water.", "Powinieneś pić więcej wody."], ["You shouldn't eat so many sweets.", "Nie powinieneś jeść tylu słodyczy."]],
     { intro: "Should to rada od przyjaciela – nie rozkaz.", scene: [["💡💧", "You **should** drink more water."], ["🍬🙅", "You **shouldn't** eat so many sweets."]] }), [
     choice("I have a headache. – You ___ go to bed.", "should", "mustn't", "can't"), choice("You ___ eat so many sweets. It's not healthy.", "shouldn't", "should", "must"),
-    choice("Co znaczy „You should study more”?", "Powinieneś więcej się uczyć.", "Musisz się uczyć.", "Nie wolno ci się uczyć."), gap("You ___ watch TV all day. (rada: nie)", "shouldn't/should not"),
+    choice("Co znaczy „You should study more”?", "Powinieneś więcej się uczyć.", "Musisz się uczyć.", "Nie wolno ci się uczyć."), gap("You ___ watch TV all day. (odradź, używając should)", "shouldn't/should not"),
   ]),
   step("modals.3", "mustn't czy don't have to?", card(
     ["**mustn't** – nie wolno (zakaz): You mustn't shout in the library.", "**don't have to** – nie musisz (wolno, ale nie trzeba): You don't have to wear a uniform."],
     [["You don't have to come.", "Nie musisz przychodzić."], ["You mustn't shout in the library.", "W bibliotece nie wolno krzyczeć."]],
     { intro: "Uwaga, pułapka! Mustn't to nie „nie musisz”, tylko „nie wolno”.", scene: [["⛔📚", "**mustn't** – nie wolno"], ["😌", "**don't have to** – nie musisz"]],
       mistake: ["You mustn't come. (gdy chcesz powiedzieć: nie musisz)", "You don't have to come."] }), [
-    choice("It's a holiday. You ___ go to school.", "don't have to", "mustn't", "shouldn't"), choice("It's dangerous! You ___ touch it.", "mustn't", "don't have to", "should"),
+    choice("It's a holiday. You ___ go to school. (nie musisz)", "don't have to", "mustn't", "shouldn't"), choice("It's dangerous! You ___ touch it. (zakaz)", "mustn't", "don't have to", "should"),
     choice("Co znaczy „You don't have to wait”?", "Nie musisz czekać.", "Nie wolno czekać.", "Powinieneś czekać."), choice("Students ___ cheat in the exam. (zakaz)", "mustn't", "don't have to", "should"),
   ]),
 ]);
@@ -149,7 +149,7 @@ unit("restaurant", 6, "🍽️", "W restauracji", "Zamawiamy jedzenie", [
     [["Would you like a drink?", "Czy chcesz coś do picia?"], ["Yes, please.", "Tak, poproszę."], ["No, thank you.", "Nie, dziękuję."]],
     { intro: "Kelner pyta Would you like…? – odpowiadasz Yes, please albo No, thank you.", mistake: ["No, please.", "No, thank you."] }), [
     choice("Would you like some tea? – ___", "Yes, please.", "Yes, I am.", "Yes, I'm tea."), choice("Would you like a dessert? (nie chcesz)", "No, thank you.", "No, please.", "Yes, I do."),
-    choice("Co znaczy „Would you like…?”", "Czy chciałbyś…?", "Czy masz…?", "Czy lubisz…?"), gap("___ you like some juice?", "Would"),
+    choice("Co znaczy „Would you like…?”", "Czy chciałbyś…?", "Czy masz…?", "Czy lubisz…?"), gap("___ you like some juice? (uprzejma propozycja, konstrukcja z lekcji)", "Would"),
   ]),
 ]);
 
@@ -158,8 +158,8 @@ unit("adverbs", 6, "🐢", "Przysłówki sposobu", "quickly, well, hard", [
     ["Przysłówek mówi, **jak** ktoś coś robi. Zwykle dodajemy **-ly**: quick → quickly, slow → slowly, careful → carefully.", "Przymiotnik opisuje osobę lub rzecz: a **quick** boy. Przysłówek opisuje czynność: He runs **quickly**."],
     [["She sings beautifully.", "Ona pięknie śpiewa."], ["He runs quickly.", "On szybko biega."]],
     { intro: "Jak biegasz? Szybko! Po angielsku: quickly. Dopisz -ly i gotowe!", scene: [["🐆", "He runs **quickly**."], ["🐢", "It walks **slowly**."]] }), [
-    choice("She sings ___. (beautiful)", "beautifully", "beautiful", "beauty"), choice("He runs ___. (quick)", "quickly", "quick", "quickness"),
-    gap("Please speak ___. (slow)", "slowly"), gap("Drive ___. (careful)", "carefully"),
+    choice("She sings ___. (beautiful)", "beautifully", "beautiful", "beauty"), choice("He runs ___. (quick, użyj formy z -ly)", "quickly", "quick", "quickness"),
+    gap("Please speak ___. (slow, utwórz przysłówek z -ly)", "slowly"), gap("Drive ___. (careful)", "carefully"),
   ]),
   step("adverbs.2", "good – well, fast, hard", card(
     ["**good** (dobry) → **well** (dobrze): He is a good player. He plays well.", "**fast** i **hard** wyglądają tak samo: a fast car – it goes fast; hard work – she works hard."],
@@ -173,19 +173,19 @@ unit("adverbs", 6, "🐢", "Przysłówki sposobu", "quickly, well, hard", [
 // ====================== GRADE 7 ======================
 unit("presentperfect", 7, "✅", "Present Perfect", "have / has + trzecia forma", [
   step("presentperfect.1", "Trzecia forma czasownika", card(
-    ["Każdy czasownik ma trzy formy: podstawową (V1), przeszłą (V2) i trzecią (V3).", "Regularne: trzecia forma = **-ed** (play – played – played).", "Nieregularne trzeba zapamiętać: go – went – **gone**, see – saw – **seen**."],
+    ["Większość czasowników poznajemy w trzech formach: podstawowej (V1), przeszłej (V2) i imiesłowie przeszłym (V3). Czasowniki modalne, np. can, nie mają wszystkich tych form.", "Regularne: trzecia forma = **-ed** (play – played – played).", "Nieregularne trzeba zapamiętać: go – went – **gone**, see – saw – **seen**."],
     [["I have seen this film.", "Widziałem ten film."]],
     { intro: "Zanim poznasz Present Perfect, potrzebujesz trzeciej formy czasownika. Oto najważniejsze!",
       table: { head: ["V1", "V2 (Past Simple)", "V3"], rows: [["go", "went", "gone"], ["see", "saw", "seen"], ["eat", "ate", "eaten"], ["write", "wrote", "written"], ["take", "took", "taken"], ["do", "did", "done"], ["make", "made", "made"], ["buy", "bought", "bought"], ["ride", "rode", "ridden"], ["have", "had", "had"]] } }), [
     gap("go – went – ___", "gone"), gap("see – saw – ___", "seen"), gap("write – wrote – ___", "written"), gap("make – made – ___", "made"),
   ]),
   step("presentperfect.2", "have / has + V3", card(
-    ["Budowa: **have / has + trzecia forma (V3)**. Przy he / she / it – **has**.", "Przeczenie: **haven't / hasn't**. Pytanie: **Have you…? Has she…?**", "Nie mówimy, **kiedy dokładnie** to było (bez yesterday, last week)."],
+    ["Budowa: **have / has + trzecia forma (V3)**. Przy he / she / it – **has**.", "Przeczenie: **haven't / hasn't**. Pytanie: **Have you…? Has she…?**", "Nie łączymy Present Perfect z określeniem zakończonego czasu zdarzenia, np. yesterday lub last week. Możemy używać today, so far oraz since 2020, gdy okres sięga teraźniejszości."],
     [["I have finished my homework.", "Skończyłem (już) pracę domową."], ["She has visited London.", "Ona była (już kiedyś) w Londynie."]],
     { intro: "Present Perfect to most między przeszłością a teraz. Coś się stało, a skutek widać teraz!",
-      when: "Gdy coś **się wydarzyło, ale nie mówimy kiedy** – ważny jest skutek teraz albo doświadczenie: I have finished! (teraz mogę iść się bawić).",
+      when: "Gdy ważny jest związek przeszłości z teraźniejszością: obecny skutek, doświadczenie lub sytuacja trwająca do dziś. I have finished! (teraz mogę iść się bawić).",
       timeline: ["perfect"], pattern: [pat("➕", "S:I", "H:have", "V:finished", "R:my homework."), pat("➕", "S:She", "H:has", "V:visited", "R:London.")],
-      mistake: ["I have seen him yesterday.", "I saw him yesterday.", "Gdy podajesz konkretny czas (yesterday), używaj **Past Simple**."] }), [
+      mistake: ["I have seen him yesterday.", "I saw him yesterday.", "Gdy umieszczasz zdarzenie w zakończonym okresie przeszłości (np. yesterday), używaj **Past Simple**."] }), [
     choice("I ___ finished my homework.", "have", "has", "am"), choice("She ___ visited London.", "has", "have", "is"),
     choice("They have ___ their dinner. (eat)", "eaten", "ate", "eat"), gap("He has ___ (see) this film.", "seen"),
   ]),
@@ -193,8 +193,8 @@ unit("presentperfect", 7, "✅", "Present Perfect", "have / has + trzecia forma"
     ["**ever** – kiedykolwiek (w pytaniach): Have you ever been to Spain?", "**never** – nigdy: I have never eaten sushi.", "**been to** – być gdzieś (i wrócić): I have been to London."],
     [["Have you ever been to London?", "Czy kiedykolwiek byłeś w Londynie?"], ["I have never eaten sushi.", "Nigdy nie jadłem sushi."]],
     { intro: "Opowiadasz o swoich doświadczeniach w życiu? To idealny czas!", signals: ["ever – kiedykolwiek", "never – nigdy"],
-      mistake: ["I haven't never eaten sushi.", "I have never eaten sushi.", "Po angielsku jest tylko **jedno** „nie” w zdaniu."] }), [
-    choice("Have you ___ been to London?", "ever", "never", "already"), choice("I have ___ eaten sushi. (nigdy)", "never", "ever", "yet"),
+      mistake: ["I haven't never eaten sushi.", "I have never eaten sushi.", "W standardowym angielskim w tym zdaniu używamy never bez dodatkowego not."] }), [
+    choice("Have you ___ been to London? (kiedykolwiek)", "ever", "never", "already"), choice("I have ___ eaten sushi. (nigdy)", "never", "ever", "yet"),
     gap("Has she ___ been to Spain? (kiedykolwiek)", "ever"), choice("I've never ___ a horse.", "ridden", "rode", "ride"),
   ]),
   step("presentperfect.4", "just, already, yet", card(
@@ -221,21 +221,21 @@ unit("pastcont", 7, "⏳", "Past Continuous", "was / were + -ing", [
     { intro: "Past Continuous to film z przeszłości: wciskasz pauzę i widzisz, co ktoś właśnie robił.",
       when: "Gdy coś **trwało** w jakimś momencie w przeszłości: At 8 o'clock yesterday I was watching TV.", timeline: ["pastlong"],
       pattern: [pat("➕", "S:I", "H:was", "V:watching", "R:TV.")] }), [
-    choice("At 8 o'clock I ___ TV.", "was watching", "watched", "am watching"), gap("They ___ (play) football at four.", "were playing"),
-    choice("She ___ reading at nine.", "was", "were", "is"), gap("We ___ sleeping. (przeczenie)", "weren't/were not"),
+    choice("At 8 o'clock yesterday I ___ TV. (czynność w trakcie: Past Continuous)", "was watching", "watched", "am watching"), gap("They ___ (play) football at four yesterday. (Past Continuous)", "were playing"),
+    choice("She ___ reading at nine yesterday.", "was", "were", "is"), gap("We ___ sleeping at midnight yesterday. (przeczenie)", "weren't/were not"),
   ]),
   step("pastcont.2", "when i while", card(
-    ["Długa czynność (**Past Continuous**) i krótka, która ją przerwała (**Past Simple**):", "I **was cooking** when the phone **rang**. / While I **was cooking**, the phone **rang**.", "**when** – kiedy (zwykle przed krótką czynnością), **while** – podczas gdy (przed długą)."],
+    ["Czynność w toku (**Past Continuous**) stanowi tło dla zdarzenia (**Past Simple**). Nie musi się wtedy zakończyć.", "I **was cooking** when the phone **rang**. / While I **was cooking**, the phone **rang**.", "**when** – kiedy, **while** – podczas gdy. When może też wprowadzać dłuższą czynność: When I was cooking, the phone rang. Wybór czasu zależy od znaczenia."],
     [["I was watching TV when the phone rang.", "Oglądałem telewizję, gdy zadzwonił telefon."], ["While I was cooking, the phone rang.", "Kiedy gotowałem, zadzwonił telefon."]],
     { intro: "Fala to coś, co trwało. Błyskawica to coś krótkiego, co nagle się wydarzyło!", timeline: ["pastlong"] }), [
-    choice("I ___ TV when the phone rang.", "was watching", "watched", "watch"), choice("The phone ___ while I was cooking.", "rang", "was ringing", "rings"),
-    choice("While she ___, it started to rain. (walk)", "was walking", "walked", "walks"), choice("They ___ when the teacher came in. (talk)", "were talking", "talked", "talk"),
+    choice("I ___ TV when the phone rang. (czynność w trakcie: Past Continuous)", "was watching", "watched", "watch"), choice("The phone ___ while I was cooking. (zadzwonił: Past Simple)", "rang", "was ringing", "rings"),
+    choice("While she ___, it started to rain. (walk, czynność w toku)", "was walking", "walked", "walks"), choice("They ___ when the teacher came in. (talk, rozmowa już trwała)", "were talking", "talked", "talk"),
   ]),
   step("pastcont.3", "Pytania", card(
     ["Pytanie: **Was / Were + osoba + -ing?** Were you sleeping? What were you doing?"],
     [["What were you doing yesterday at six?", "Co robiłeś wczoraj o szóstej?"], ["Were you sleeping?", "Spałeś?"]],
     { intro: "Detektyw pyta: co robiłeś wczoraj o szóstej?", pattern: [pat("❓", "Q:What", "H:were", "S:you", "V:doing?")] }), [
-    gap("___ you sleeping at 10?", "Were"), choice("What ___ you doing at 5?", "were", "was", "are"),
+    gap("___ you sleeping at 10 last night? (Past Continuous)", "Were"), choice("What ___ you doing at 5 yesterday?", "were", "was", "are"),
     choice("___ he playing when you came?", "Was", "Were", "Did"), ord("What were you doing yesterday?", "Co robiłeś wczoraj?"),
   ]),
 ]);
@@ -244,17 +244,17 @@ unit("conditionals", 7, "🔀", "Zdania warunkowe 0 i 1", "If it rains, I will s
   step("conditionals.1", "Zero conditional", card(
     ["Prawdy ogólne i fakty: **If + Present Simple, Present Simple**.", "Zawsze, gdy zdarza się A, dzieje się B: If you heat ice, it melts."],
     [["If you heat ice, it melts.", "Jeśli podgrzejesz lód, on się topi."], ["If I am tired, I go to bed early.", "Gdy jestem zmęczony, wcześnie idę spać."]],
-    { intro: "Zerowy tryb to zasady jak w przyrodzie: zawsze działa tak samo.", scene: [["🧊🔥", "If you heat ice, **it melts**."], ["🌧️🌱", "If it rains, the grass **gets** wet."]],
+    { intro: "Typ 0 opisuje reguły i zwyczaje. Skutek jest typowy lub regularny.", scene: [["🧊🔥", "If you heat ice, **it melts**."], ["🌧️🌱", "If it rains, the grass **gets** wet."]],
       pattern: [pat("🔁", "R:If", "S:you", "V:heat", "R:ice,", "S:it", "V:melts.")] }), [
     choice("If you heat ice, it ___.", "melts", "would melt", "melted"), choice("If it rains, the grass ___ wet.", "gets", "getting", "got"),
-    gap("If I am tired, I ___ (go) to bed early.", "go"), choice("Water ___ if you heat it to 100 degrees.", "boils", "boiling", "boiled"),
+    gap("If I am tired, I ___ (go) to bed early. (stała zasada, typ 0)", "go"), choice("At normal air pressure, water ___ at 100°C. (zero conditional)", "boils", "boiling", "boiled"),
   ]),
   step("conditionals.2", "First conditional", card(
-    ["Realna możliwość w przyszłości: **If + Present Simple, will + czasownik**.", "W części z **if** nie ma will, chociaż po polsku mówimy „jeśli będzie padać”!"],
+    ["Najczęstszy schemat realnej możliwości w przyszłości: **If + Present Simple, will + czasownik**.", "W tym schemacie po **if** używamy Present Simple. W drugiej części możliwe jest też can lub may: If you finish, you can go outside."],
     [["If it rains tomorrow, we will stay at home.", "Jeśli jutro będzie padać, zostaniemy w domu."], ["I will call you if I have time.", "Zadzwonię do ciebie, jeśli będę miał czas."]],
     { intro: "Pierwszy tryb to prawdziwe plany: jeśli coś się stanie, to zrobię…", timeline: ["future"],
       pattern: [pat("➡️", "R:If", "S:it", "V:rains,", "S:we", "H:will", "V:stay", "R:at home.")], mistake: ["If it will rain, we will stay at home.", "If it rains, we will stay at home."] }), [
-    choice("If it rains tomorrow, we ___ at home.", "will stay", "stay", "stayed"), choice("If you study hard, you ___ the test next week.", "will pass", "pass", "passed"),
+    choice("If it rains tomorrow, we ___ at home. (typ I, wynik z will)", "will stay", "stay", "stayed"), choice("If you study hard, you ___ the test next week. (typ I, wynik z will)", "will pass", "pass", "passed"),
     gap("If she ___ (come), I will be happy.", "comes"), choice("I will call you if I ___ time.", "have", "will have", "had"),
   ]),
   step("conditionals.3", "Przeczenia", card(
@@ -268,7 +268,7 @@ unit("conditionals", 7, "🔀", "Zdania warunkowe 0 i 1", "If it rains, I will s
 
 unit("usedto", 7, "📼", "Used to", "Co kiedyś było inaczej", [
   step("usedto.1", "I used to…", card(
-    ["**used to + czasownik** – coś, co **kiedyś** robiliśmy regularnie, a **teraz już nie**.", "Forma jest taka sama dla wszystkich osób: I used to, she used to."],
+    ["**used to + czasownik** – coś, co **kiedyś** robiliśmy regularnie lub co kiedyś było prawdą, a **teraz już nie**.", "Forma jest taka sama dla wszystkich osób: I used to, she used to."],
     [["I used to play with toys.", "Kiedyś bawiłem się zabawkami."], ["She used to live in London.", "Kiedyś mieszkała w Londynie."]],
     { intro: "Pokaż stare zdjęcia: kiedyś byłem mały i bawiłem się klockami!", timeline: ["usedto"],
       pattern: [pat("➕", "S:I", "H:used to", "V:play", "R:with toys.")] }), [
@@ -279,14 +279,14 @@ unit("usedto", 7, "📼", "Used to", "Co kiedyś było inaczej", [
     ["W przeczeniach i pytaniach jest pomocnik **did**, a used zmienia się w **use** (bez d): I **didn't use to** like fish. **Did** you **use to** play chess?"],
     [["I didn't use to like fish.", "Kiedyś nie lubiłem ryb."], ["Did you use to play chess?", "Czy kiedyś grałeś w szachy?"]],
     { intro: "Pamiętasz did? Znowu „zabiera” końcówkę -d!", pattern: [pat("➖", "S:I", "N:didn't", "H:use to", "V:like", "R:fish.")] }), [
-    choice("Did you ___ play chess?", "use to", "used to", "using to"), gap("He didn't ___ to like carrots.", "use"),
+    choice("Did you ___ play chess? (standardowy zapis szkolny po did)", "use to", "used to", "using to"), gap("He didn't ___ to like carrots.", "use"),
     choice("I ___ like fish. (kiedyś nie lubiłem)", "didn't use to", "don't use to", "wasn't use to"), choice("Co znaczy „Did you use to play?”", "Czy kiedyś grałeś?", "Czy grasz teraz?", "Czy będziesz grał?"),
   ]),
 ]);
 
 unit("relatives", 7, "🔗", "who, which, where, whose", "Zdania względne", [
   step("relatives.1", "who, which, that", card(
-    ["**who** – który / która (o ludziach): the boy who is sitting there", "**which** – który / które (o rzeczach i zwierzętach): the book which I like", "**that** – może zastąpić who albo which"],
+    ["**who** – który / która (o ludziach): the boy who is sitting there", "**which** – który / które (o rzeczach i zwierzętach): the book which I like", "**that** – może zastąpić who albo which, gdy wskazujemy, o kim lub o czym mówimy. Nie używamy go w takim zdaniu po przecinku. Gdy zaimek jest dopełnieniem w zdaniu określającym, można go pominąć: This is the book I like. – To jest książka, którą lubię."],
     [["The boy who is sitting there is my brother.", "Chłopiec, który tam siedzi, to mój brat."], ["This is the book which I like.", "To jest książka, którą lubię."]],
     { intro: "Te słówka łączą dwa zdania w jedno, dłuższe. Jak klej!", scene: [["🧑", "**who** – ludzie"], ["📕🐕", "**which** – rzeczy, zwierzęta"]] }), [
     choice("The boy ___ is sitting there is my brother.", "who", "which", "where"), choice("This is the book ___ I like.", "which", "who", "where"),
@@ -314,7 +314,7 @@ unit("opinions", 7, "💭", "Wyrażamy opinię", "I agree, I think…", [
     [["It depends on the weather.", "To zależy od pogody."], ["On the other hand, it is expensive.", "Z drugiej strony, to jest drogie."]],
     { intro: "Te zwroty pomogą Ci prowadzić prawdziwą rozmowę." }), [
     choice("Co znaczy „It depends”?", "To zależy.", "To jest drogie.", "To nieważne."), choice("Co znaczy „on the other hand”?", "z drugiej strony", "na pierwszym miejscu", "przy okazji"),
-    choice("Nie jesteś pewien, odpowiadasz:", "It depends.", "Good night.", "I'm fine."), choice("Chcesz zmienić temat. Mówisz:", "By the way,…", "On the other hand,…", "In conclusion,…"),
+    choice("Chcesz powiedzieć, że odpowiedź zależy od sytuacji. Co powiesz?", "It depends.", "Good night.", "I'm fine."), choice("Chcesz zmienić temat. Mówisz:", "By the way,…", "On the other hand,…", "In conclusion,…"),
   ]),
 ]);
 
@@ -327,7 +327,7 @@ unit("invitations", 7, "📞", "Zaproszenia i telefon", "Would you like to come?
     choice("Co znaczy „I'd love to”?", "Chętnie.", "Nie chcę.", "Nie wiem."), ord("Would you like to come?", "Czy chcesz przyjść?"),
   ]),
   step("invitations.2", "Rozmowa telefoniczna", card(
-    ["**Hello, this is Anna.** – Cześć, tu Anna. (przez telefon nie mówimy „I am Anna”)", "**Can I speak to Tom, please?** – Czy mogę prosić Tomka?", "**Hold on, please.** – Chwileczkę.", "**Can I take a message?** – Czy mam coś przekazać?"],
+    ["**Hello, this is Anna.** – Cześć, tu Anna. (typowy sposób przedstawiania się przez telefon)", "**Can I speak to Tom, please?** – Czy mogę prosić Tomka?", "**Hold on, please.** – Chwileczkę.", "**Can I take a message?** – Czy mam coś przekazać?"],
     [["Can I speak to Tom, please?", "Czy mogę prosić Tomka?"], ["Hold on, please.", "Chwileczkę."]],
     { intro: "Dzwonisz do kolegi z Anglii. Tak się zaczyna rozmowę!", mistake: ["Hello, I am Anna.", "Hello, this is Anna.", "Przez telefon przedstawiamy się słowami **this is**."] }), [
     choice("Dzwonisz i prosisz Toma do telefonu:", "Can I speak to Tom, please?", "Can I have the bill?", "Where is Tom?"), choice("Co znaczy „Hold on, please”?", "Chwileczkę.", "Proszę zadzwonić jutro.", "Przepraszam, pomyłka."),
@@ -338,20 +338,20 @@ unit("invitations", 7, "📞", "Zaproszenia i telefon", "Would you like to come?
 // ====================== GRADE 8 ======================
 unit("conditional2", 8, "🌈", "Second conditional", "If I were rich, I would…", [
   step("conditional2.1", "Sytuacje nierealne", card(
-    ["Budowa: **If + Past Simple, would + czasownik**.", "Chociaż jest Past Simple, mówimy o **teraz** albo o przyszłości – tylko „w wyobraźni”.", "Po **if** z I / he / she / it często mówimy **were**: If I were rich…"],
+    ["Budowa: **If + Past Simple, would + czasownik**.", "Chociaż jest Past Simple, mówimy o **teraz** albo o przyszłości – tylko „w wyobraźni”.", "Po **if** z I / he / she / it w sytuacji hipotetycznej zalecamy **were**: If I were rich… W mniej formalnej mowie spotkasz także was."],
     [["If I were rich, I would buy a boat.", "Gdybym był bogaty, kupiłbym łódź."], ["If she had more time, she would learn French.", "Gdyby miała więcej czasu, uczyłaby się francuskiego."]],
     { intro: "Drugi tryb to marzenia i wyobraźnia: gdybym był…, to bym…",
       when: "Gdy mówimy o czymś **nierealnym albo mało prawdopodobnym**: gdybym był ptakiem, gdybym wygrał milion.", timeline: ["unreal"],
       pattern: [pat("💭", "R:If", "S:I", "V:were", "R:rich,", "S:I", "H:would", "V:buy", "R:a boat.")] }), [
     choice("If I ___ rich, I would buy a boat.", "were", "am", "will be"), choice("If she ___ more time, she would learn French.", "had", "has", "would have"),
-    choice("If I won, I ___ happy.", "would be", "will be", "am"), gap("If I ___ (be) you, I would study.", "were"),
+    choice("If I won, I ___ happy.", "would be", "will be", "am"), gap("If I ___ (be) you, I would study. (użyj were w tej radzie)", "were"),
   ]),
   step("conditional2.2", "Pytania i przeczenia", card(
-    ["Pytanie: **What would you do if…?** – Co byś zrobił, gdyby…?", "Przeczenie: **wouldn't** (= would not).", "W części z if jest Past Simple, a nie would!"],
+    ["Pytanie: **What would you do if…?** – Co byś zrobił, gdyby…?", "Przeczenie: **wouldn't** (= would not).", "W typowym drugim trybie warunkowym w części z if używamy Past Simple, a w części wynikowej would. Możliwe są też could lub might w części wynikowej."],
     [["What would you do if you saw a ghost?", "Co byś zrobił, gdybyś zobaczył ducha?"], ["I wouldn't go if I were you.", "Na twoim miejscu bym nie szedł."]],
     { intro: "Co byś zrobił, gdybyś zobaczył ducha? 👻", mistake: ["If I would have time, I would help.", "If I had time, I would help."] }), [
     choice("What ___ you do if you saw a ghost?", "would", "will", "did"), choice("If it ___ sunny, we would go out.", "were", "is", "will be"),
-    gap("I ___ go if I were you. (przeczenie)", "wouldn't/would not"), ord("What would you do?", "Co byś zrobił?"),
+    gap("I ___ go if I were you. (odradź, używając would)", "wouldn't/would not"), ord("What would you do?", "Co byś zrobił?"),
   ]),
   step("conditional2.3", "Pierwszy czy drugi?", card(
     ["**First:** realne – If it rains tomorrow, I **will** stay at home.", "**Second:** nierealne / mało prawdopodobne – If I **were** a bird, I **would** fly."],
@@ -364,30 +364,30 @@ unit("conditional2", 8, "🌈", "Second conditional", "If I were rich, I would�
 
 unit("passive", 8, "🔄", "Strona bierna", "English is spoken here", [
   step("passive.1", "Present Simple Passive", card(
-    ["W stronie biernej ważne jest, **co się dzieje z rzeczą**, a nie kto to robi.", "Budowa: **am / is / are + trzecia forma (V3)**."],
+    ["W stronie biernej ważne jest, **co się dzieje z osobą lub rzeczą**, a nie kto to robi.", "Budowa: **am / is / are + trzecia forma (V3)**."],
     [["English is spoken all over the world.", "Po angielsku mówi się na całym świecie."], ["These cars are made in Germany.", "Te samochody są produkowane w Niemczech."]],
     { intro: "Nie wiemy, kto zrobił ten ser? Nieważne – ważne, że ser jest robiony z mleka!",
       pattern: [pat("🔄", "S:Cheese", "H:is", "V:made", "R:from milk.")], scene: [["🥛➡️🧀", "Cheese **is made** from milk."], ["🌍🗣️", "English **is spoken** here."]] }), [
     choice("English ___ in many countries.", "is spoken", "speaks", "spoke"), choice("These cars ___ in Germany.", "are made", "is made", "make"),
-    gap("Milk ___ (sell) in shops.", "is sold"), choice("Cheese ___ from milk.", "is made", "makes", "made"),
+    gap("Milk ___ (sell) in shops. (Present Simple, strona bierna)", "is sold"), choice("Cheese ___ from milk.", "is made", "makes", "made"),
   ]),
   step("passive.2", "Past Simple Passive", card(
     ["Budowa: **was / were + trzecia forma (V3)**.", "The window was broken yesterday. The pyramids were built thousands of years ago."],
-    [["The pyramids were built thousands of years ago.", "Piramidy zbudowano tysiące lat temu."], ["America was discovered in 1492.", "Amerykę odkryto w 1492 roku."]],
+    [["The pyramids were built thousands of years ago.", "Piramidy zbudowano tysiące lat temu."], ["The first modern Olympic Games were held in 1896.", "Pierwsze nowożytne igrzyska olimpijskie odbyły się w 1896 roku."]],
     { intro: "Ta sama zasada, tylko is / are zamieniają się w was / were.", timeline: ["past"],
       pattern: [pat("🔄", "S:The pyramids", "H:were", "V:built", "R:long ago.")] }), [
-    choice("The window ___ yesterday.", "was broken", "broke", "is broken"), choice("The letters ___ last week.", "were sent", "was sent", "sent"),
-    gap("America ___ (discover) in 1492.", "was discovered"), choice("The pyramids ___ thousands of years ago.", "were built", "was built", "built"),
+    choice("The window ___ by Tom yesterday.", "was broken", "broke", "is broken"), choice("The letters ___ last week.", "were sent", "was sent", "sent"),
+    gap("The first modern Olympic Games ___ (hold) in 1896.", "were held"), choice("The pyramids ___ thousands of years ago.", "were built", "was built", "built"),
   ]),
   step("passive.3", "Przeczenia i pytania", card(
     ["Przeczenie: **isn't / aren't / wasn't / weren't + V3**.", "Pytanie: **Is / Are / Was / Were + rzecz + V3?** Was the book written by Tom?"],
     [["Was the book written by Tom?", "Czy tę książkę napisał Tom?"], ["These shoes aren't made in Italy.", "Te buty nie są produkowane we Włoszech."]],
     { intro: "Pytania i przeczenia – jak zwykle z is, are, was, were." }), [
-    choice("The cake ___ eaten yesterday. (nie zjedzono)", "wasn't", "isn't", "didn't"), gap("___ the book written by Tom?", "Was"),
+    choice("The cake ___ eaten yesterday. (nie zjedzono)", "wasn't", "isn't", "didn't"), gap("___ the book written by Tom? (Past Simple)", "Was"),
     choice("Where ___ this phone made?", "is", "does", "has"), choice("These shoes ___ made in Italy. (nie są)", "aren't", "isn't", "don't"),
   ]),
   step("passive.4", "by + wykonawca", card(
-    ["Jeśli chcemy powiedzieć, **kto** to zrobił, dodajemy **by**: The picture was painted **by** Picasso.", "Zdanie czynne → bierne: Tom broke the window. → The window was broken by Tom."],
+    ["Jeśli chcemy powiedzieć, **kto** to zrobił, dodajemy **by**: The picture was painted **by** Picasso.", "W przyszłości użyj **will be + V3**. The bridge will be opened tomorrow. – Most zostanie otwarty jutro. Zdanie czynne → bierne: Tom broke the window. → The window was broken by Tom."],
     [["The picture was painted by Picasso.", "Obraz został namalowany przez Picassa."]],
     { intro: "By to po polsku „przez”. Pokazuje, kto był autorem." }), [
     choice("The Mona Lisa was painted ___ Leonardo da Vinci.", "by", "from", "with"), ord("The picture was painted by Picasso.", "Obraz został namalowany przez Picassa."),
@@ -397,55 +397,55 @@ unit("passive", 8, "🔄", "Strona bierna", "English is spoken here", [
 
 unit("reported", 8, "🗣️", "Mowa zależna", "He said that…", [
   step("reported.1", "Zdania oznajmujące", card(
-    ["Gdy opowiadamy, co ktoś powiedział, czas „cofamy” o jeden krok:", "**Present Simple → Past Simple**, **am / is / are → was / were**, **will → would**.", "Zaczynamy od **He said (that)…** / **She said (that)…**"],
+    ["Gdy przekazujemy wcześniejszą wypowiedź po said, często cofamy czas. Jeśli informacja nadal jest aktualna, czas nie zawsze musi się zmienić.", "**Present Simple → Past Simple**, **am / is / are → was / were**, **will → would**.", "Zaczynamy od **He said (that)…** / **She said (that)…**"],
     [["Tom said he liked pizza.", "Tomek powiedział, że lubi pizzę."], ["They said they were tired.", "Powiedzieli, że są zmęczeni."]],
-    { intro: "Przekazujesz plotkę? Czasownik robi krok do tyłu w przeszłość!",
+    { intro: "Przekazujesz czyjąś wypowiedź. Zobacz typowe zmiany czasu.",
       table: { head: ["Ktoś mówi", "Przekazujemy"], rows: [["„I **like** pizza.”", "He said he **liked** pizza."], ["„We **are** tired.”", "They said they **were** tired."], ["„I **will** help.”", "She said she **would** help."]] } }), [
-    choice("„I like pizza,” said Tom. → Tom said he ___ pizza.", "liked", "likes", "like"), choice("„We are tired,” they said. → They said they ___ tired.", "were", "are", "was"),
-    choice("„I will help you,” she said. → She said she ___ help me.", "would", "will", "did"), gap("„I live in Paris,” he said. → He said he ___ in Paris.", "lived"),
+    choice("(Zastosuj cofnięcie czasu.) „I like pizza,” said Tom. → Tom said he ___ pizza.", "liked", "likes", "like"), choice("(Zastosuj cofnięcie czasu.) „We are tired,” they said. → They said they ___ tired.", "were", "are", "was"),
+    choice("(Zastosuj cofnięcie czasu.) „I will help you,” she said. → She said she ___ help me.", "would", "will", "did"), gap("(Zastosuj cofnięcie czasu.) „I live in Paris,” he said. → He said he ___ in Paris.", "lived"),
   ]),
   step("reported.2", "Zaimki i okoliczności", card(
-    ["Zmieniają się też słowa o miejscu i czasie: **now → then**, **today → that day**, **tomorrow → the next day**, **here → there**.", "I zaimki: **my → his / her**, **I → he / she**."],
-    [["„I'm busy now.” → She said she was busy then.", "„Jestem teraz zajęta.” → Powiedziała, że jest wtedy zajęta."], ["He said he would come the next day.", "Powiedział, że przyjdzie następnego dnia."]],
-    { intro: "Gdy ktoś mówił „jutro”, to dla nas jest już „następny dzień”." }), [
-    choice("„I'm busy now,” she said. → She said she was busy ___.", "then", "now", "today"), choice("„I'll come tomorrow,” he said. → He said he would come ___.", "the next day", "tomorrow", "yesterday"),
-    choice("„I love my dog,” said Ann. → Ann said she loved ___ dog.", "her", "my", "his"), choice("„We are here,” they said. → They said they were ___.", "there", "here", "where"),
+    ["Jeśli zmienił się moment lub miejsce rozmowy, mogą zmienić się też określenia: **now → then**, **today → that day**, **tomorrow → the next day**, **here → there**.", "Zaimki zmieniamy zależnie od tego, kto mówi i o kim: np. Tom mówi I, a my o Tomie mówimy he. Gdy relacjonujesz własne słowa, I może pozostać I."],
+    [["„I'm busy now.” → She said she was busy then.", "„Jestem teraz zajęta.” → Powiedziała, że była wtedy zajęta."], ["He said he would come the next day.", "Powiedział, że przyjdzie następnego dnia."]],
+    { intro: "Gdy relacjonujemy rozmowę później, „jutro” może stać się „następnym dniem”." }), [
+    choice("(Relacjonujesz kilka dni później.) „I'm busy now,” she said. → She said she was busy ___.", "then", "now", "today"), choice("(Relacjonujesz kilka dni później.) „I'll come tomorrow,” he said. → He said he would come ___.", "the next day", "tomorrow", "yesterday"),
+    choice("„I love my dog,” said Ann. → Ann said she loved ___ dog.", "her", "my", "his"), choice("(Relacjonujesz w innym miejscu.) „We are here,” they said. → They said they were ___.", "there", "here", "where"),
   ]),
   step("reported.3", "Pytania i polecenia", card(
-    ["Pytanie z what / where / why: **He asked where I lived.** (szyk jak w zwykłym zdaniu, bez do / does)", "Pytanie tak / nie: **She asked if I liked tea.**", "Polecenie: **Mum told me to close the door.**"],
+    ["Pytanie z what / where / why: **He asked where I lived.** (szyk jak w zwykłym zdaniu, bez do / does)", "W pytaniu tak / nie użyj **if** lub **whether**: She asked whether I liked tea. – Zapytała, czy lubię herbatę.", "Polecenie: **Mum told me to close the door.**"],
     [["He asked where I lived.", "Zapytał, gdzie mieszkam."], ["She asked if I liked tea.", "Zapytała, czy lubię herbatę."], ["Mum told me to close the door.", "Mama kazała mi zamknąć drzwi."]],
-    { intro: "Przekazujemy pytania i polecenia. Uwaga: tu już nie ma znaku zapytania!", mistake: ["He asked where did I live.", "He asked where I lived."] }), [
-    choice("„Where do you live?” → He asked me where I ___.", "lived", "live", "do live"), choice("„Do you like tea?” → She asked me ___ I liked tea.", "if", "that", "what"),
-    choice("„Close the door,” said Mum. → Mum told me ___ the door.", "to close", "closing", "close"), choice("„Are you tired?” → He asked if I ___ tired.", "was", "am", "be"),
+    { intro: "Przekazujemy pytania i polecenia. Uwaga: w tych przykładach całe zdanie jest oznajmujące, więc na końcu stawiamy kropkę.", mistake: ["He asked where did I live.", "He asked where I lived."] }), [
+    choice("(Zastosuj cofnięcie czasu.) „Where do you live?” → He asked me where I ___.", "lived", "live", "do live"), choice("„Do you like tea?” → She asked me ___ I liked tea.", "if", "that", "what"),
+    choice("„Close the door,” said Mum. → Mum told me ___ the door.", "to close", "closing", "close"), choice("(Zastosuj cofnięcie czasu.) „Are you tired?” → He asked if I ___ tired.", "was", "am", "be"),
   ]),
 ]);
 
 unit("ppvsps", 8, "⚔️", "Present Perfect czy Past Simple?", "Doświadczenie czy konkretny czas", [
   step("ppvsps.1", "Jak wybrać?", card(
-    ["**Past Simple** – wiemy, **kiedy** to było: yesterday, in 2019, last week, two days ago.", "**Present Perfect** – **nie mówimy kiedy** albo coś trwa do teraz: ever, never, just, already, yet, for, since."],
+    ["**Past Simple** – zakończone wydarzenie lub stan w przeszłości, np. I lost my keys yesterday. Nie zawsze podajemy datę.", "**Present Perfect** – przeszłość ma związek z teraźniejszością: I have lost my keys (teraz ich nie mam). Może też opisywać stan trwający do dziś. Słowa for i never nie wybierają czasu automatycznie."],
     [["I went to London last year.", "W zeszłym roku byłem w Londynie."], ["I have been to London.", "Byłem w Londynie (kiedyś, nie mówię kiedy)."]],
-    { intro: "Jest konkretna data? Past Simple. Nie ma daty, liczy się doświadczenie? Present Perfect!", timeline: ["past", "perfect"],
-      table: { head: ["", "Past Simple", "Present Perfect"], rows: [["Kiedy?", "wiadomo kiedy", "nie wiadomo / do teraz"], ["Słowa", "yesterday, ago, last…, in 2019", "ever, never, just, already, yet, for, since"], ["Przykład", "I **saw** it yesterday.", "I **have seen** it."]] } }), [
+    { intro: "Czy mówisz o zakończonej przeszłości, czy o związku z teraźniejszością? To ważniejsze niż sama data.", timeline: ["past", "perfect"],
+      table: { head: ["", "Past Simple", "Present Perfect"], rows: [["Kiedy?", "zakończona przeszłość", "związek z teraźniejszością"], ["Słowa", "yesterday, ago, last…, in 2019", "ever, never, just, already, yet, for, since"], ["Przykład", "I **saw** it yesterday.", "I **have seen** it."]] } }), [
     choice("I ___ to London last year.", "went", "have been"), choice("I ___ him yesterday.", "saw", "have seen"),
     choice("Have you ever ___ sushi?", "eaten", "ate", "eat"), choice("We ___ our homework two hours ago.", "finished", "have finished"),
   ]),
-  step("ppvsps.2", "Sprawdź się", card(["Pytanie **When…?** pyta o konkretny czas, więc zawsze jest w **Past Simple**: When did you visit Rome?"], [["When did you visit Rome?", "Kiedy odwiedziłeś Rzym?"]],
+  step("ppvsps.2", "Sprawdź się", card(["Gdy pytamy o moment zakończonego wydarzenia, zwykle używamy Past Simple: When did you visit Rome? When może też wystąpić w innych czasach: When will you come? When have I ever lied to you?"], [["When did you visit Rome?", "Kiedy odwiedziłeś Rzym?"]],
     { intro: "Ostatni sprawdzian z wybierania czasu!", mistake: ["When have you visited Rome?", "When did you visit Rome?"] }), [
-    choice("When ___ you visit Rome?", "did", "have", "do"), choice("They ___ just arrived.", "have", "did", "are"),
+    choice("When ___ you visit Rome last year?", "did", "have", "do"), choice("They ___ just arrived.", "have", "did", "are"),
     choice("She has lived here ___ 2018.", "since", "for", "ago"), choice("I ___ never seen snow.", "have", "did", "was"),
   ]),
 ]);
 
 unit("deduction", 8, "🕵️", "must, can't, might", "Przypuszczenia", [
   step("deduction.1", "Jak bardzo jesteś pewien?", card(
-    ["**must be** – na pewno tak jest (jestem prawie pewien).", "**can't be** – na pewno tak nie jest.", "**might / may / could be** – możliwe, że tak jest (nie jestem pewien)."],
+    ["**must be** – silny wniosek, że tak jest, na podstawie dostępnych informacji.", "**can't be** – silny wniosek, że coś nie jest możliwe.", "**might / may / could be** – możliwe, że tak jest (nie jestem pewien)."],
     [["He must be tired.", "Na pewno jest zmęczony."], ["She can't be at home.", "Na pewno nie ma jej w domu."], ["It might rain later.", "Później może padać."]],
     { intro: "Bawimy się w detektywa! Jak bardzo jesteś pewien swojej odpowiedzi?",
-      scene: [["✅", "**must** – na 99% tak"], ["🤔", "**might** – może"], ["❌", "**can't** – na 99% nie"]] }), [
-    choice("He has been running all day. He ___ be tired.", "must", "can't", "might not"), choice("She's in Paris. She ___ be at home.", "can't", "must", "might"),
+      scene: [["✅", "**must** – silne przekonanie, że tak"], ["🤔", "**might** – może"], ["❌", "**can't** – silne przekonanie, że nie"]] }), [
+    choice("He has been running all day. He ___ be tired. (silne przekonanie)", "must", "can't", "might not"), choice("She is in Paris now, but her home is in London. She ___ be at home.", "can't", "must", "might"),
     choice("I'm not sure, but it ___ rain later.", "might", "must", "can't"), choice("The phone is ringing. It ___ be Tom. (nie jestem pewien)", "might", "must", "can't"),
   ]),
-  step("deduction.2", "Sprawdź się", card(["Powtórka: **must be** (na pewno tak), **might be** (możliwe), **can't be** (na pewno nie)."], [["It can't be true.", "To nie może być prawda."]],
+  step("deduction.2", "Sprawdź się", card(["Powtórka: **must be** (silny wniosek, że tak), **might be** (możliwe), **can't be** (silny wniosek, że nie)."], [["It can't be true.", "To nie może być prawda."]],
     { intro: "Detektywie, rozwiąż ostatnie zagadki!" }), [
     choice("He is wearing a pilot's uniform. He ___ be a pilot. (jestem prawie pewien)", "must", "can't", "mustn't"), choice("That ___ be true! It's impossible.", "can't", "must", "might"),
     choice("Ann isn't here. She ___ be ill. (to możliwe)", "might", "must", "can't"), gap("It's very quiet. They ___ be asleep. (na pewno)", "must"),
@@ -454,17 +454,17 @@ unit("deduction", 8, "🕵️", "must, can't, might", "Przypuszczenia", [
 
 unit("articles", 8, "📰", "Przedimki a, an, the", "Kiedy a, kiedy the, kiedy nic", [
   step("articles.1", "a / an czy the?", card(
-    ["**a / an** – coś pierwszy raz albo „jakiś, jeden z wielu”: I saw a dog.", "**the** – coś, o czym już wiemy, albo coś jedynego: The dog was big. The sun, the Moon.", "**an** przed samogłoską w wymowie: an engineer, an hour."],
+    ["**a / an** – przed rzeczownikiem policzalnym w liczbie pojedynczej, gdy mówimy o kimś lub czymś nieokreślonym: I saw a dog.", "**the** – coś, o czym już wiemy, albo coś jedynego: The dog was big. The sun, the Moon.", "**an** przed samogłoską w wymowie: an engineer, an hour."],
     [["I saw a dog. The dog was big.", "Widziałem psa. Ten pies był duży."], ["Look at the sun!", "Spójrz na słońce!"]],
-    { intro: "Pierwszy raz o czymś mówisz – a. Drugi raz albo jedyne na świecie – the.", scene: [["🐕", "I saw **a** dog."], ["🐕👉", "**The** dog was big."], ["☀️", "**the** sun"]] }), [
-    choice("Look at ___ sun!", "the", "a", "an"), choice("She is ___ engineer.", "an", "a", "the"),
-    choice("I saw a dog. ___ dog was big.", "The", "A", "An"), choice("___ Moon goes round the Earth.", "The", "A", "(nic)"),
+    { intro: "Czy rozmówca wie, o którą rzecz chodzi? Jeśli tak, często użyjesz the, nawet przy pierwszej wzmiance.", scene: [["🐕", "I saw **a** dog."], ["🐕👉", "**The** dog was big."], ["☀️", "**the** sun"]] }), [
+    choice("Look at ___ sun!", "the", "a", "an"), choice("She is ___ engineer. (podajesz zawód, bez wskazywania konkretnej osoby)", "an", "a", "the"),
+    choice("I saw a dog. ___ dog was big. (ten sam pies)", "The", "A", "An"), choice("___ Moon goes round the Earth.", "The", "A", "(nic)"),
   ]),
   step("articles.2", "Bez przedimka", card(
-    ["Bez przedimka mówimy o rzeczach **ogólnie**: I like cats. I like pizza.", "Też przy posiłkach (have breakfast), językach (speak English) i sportach (play football)."],
+    ["Gdy mówimy **ogólnie**, często pomijamy przedimek przy liczbie mnogiej i rzeczownikach niepoliczalnych. I like cats. I like pizza.", "Też przy posiłkach (have breakfast), językach (speak English) i sportach (play football)."],
     [["I have breakfast at seven.", "Jem śniadanie o siódmej."], ["I like pizza.", "Lubię pizzę."], ["She speaks English.", "Ona mówi po angielsku."]],
     { intro: "Czasem najlepszy przedimek to… żaden!", mistake: ["I play the football.", "I play football."] }), [
-    choice("I have ___ breakfast at 7.", "(nic)", "a", "the"), choice("I like ___ pizza. (ogólnie)", "(nic)", "a", "the"),
+    choice("I have ___ breakfast at 7. (zwykła nazwa posiłku, ogólnie)", "(nic)", "a", "the"), choice("I like ___ pizza. (ogólnie)", "(nic)", "a", "the"),
     choice("She plays ___ tennis every day.", "(nic)", "the", "a"), choice("He speaks ___ English very well.", "(nic)", "the", "an"),
   ]),
 ]);
@@ -474,14 +474,53 @@ unit("linking", 8, "🧵", "Łączymy zdania", "because, so, but, although, howe
     ["**because** – ponieważ, bo (podaje przyczynę): I stayed at home because it was raining.", "**so** – więc, dlatego (podaje skutek): It was raining, so I stayed at home.", "**but** – ale: I like tea, but I don't like coffee."],
     [["I stayed at home because it was raining.", "Zostałem w domu, bo padało."], ["It was raining, so I stayed at home.", "Padało, więc zostałem w domu."]],
     { intro: "Krótkie zdania są nudne. Połącz je i opowiadaj jak mistrz!", scene: [["🌧️➡️🏠", "rain **so** home"], ["🏠⬅️🌧️", "home **because** rain"]] }), [
-    choice("I stayed at home ___ it was raining.", "because", "so", "but"), choice("It was raining, ___ I stayed at home.", "so", "because", "although"),
-    choice("I like tea, ___ I don't like coffee.", "but", "because", "so"), choice("I was hungry, ___ I made a sandwich.", "so", "because", "but"),
+    choice("I stayed at home ___ it was raining. (podaj przyczynę)", "because", "so", "but"), choice("It was raining, ___ I stayed at home. (podaj skutek)", "so", "because", "although"),
+    choice("I like tea, ___ I don't like coffee. (ale)", "but", "because", "so"), choice("I was hungry, ___ I made a sandwich. (więc)", "so", "because", "but"),
   ]),
   step("linking.2", "although i however", card(
-    ["**although** – chociaż: Although it was cold, we went swimming.", "**however** – jednak. Stawiamy go na początku nowego zdania, z przecinkiem: I like pizza. However, I don't like cheese."],
+    ["**although** – chociaż: Although it was cold, we went swimming.", "**however** – jednak. Możemy postawić go na początku nowego zdania, z przecinkiem: I like pizza. However, I don't like cheese."],
     [["Although it was cold, we went swimming.", "Chociaż było zimno, poszliśmy popływać."], ["I like pizza. However, I don't like cheese.", "Lubię pizzę. Nie lubię jednak sera."]],
     { intro: "Although i however pokazują, że coś jest zaskakujące – mimo przeszkód!" }), [
-    choice("___ it was cold, we went swimming.", "Although", "Because", "So"), choice("I like pizza. ___, I don't like cheese.", "However", "Because", "So"),
-    choice("He went to school ___ he was ill.", "although", "because", "so"), choice("Co znaczy „however”?", "jednak", "ponieważ", "więc"),
+    choice("___ it was cold, we went swimming. (mimo że)", "Although", "Because", "So"), choice("I like pizza. ___, I don't like cheese. (jednak)", "However", "Because", "So"),
+    choice("He went to school ___ he was ill. (mimo że)", "although", "because", "so"), choice("Co znaczy „however”?", "jednak", "ponieważ", "więc"),
   ]),
+]);
+
+unit("exam-practice", 8, "📝", "Egzamin – strategie i przykłady", "Czytanie, reakcje, słuchanie i pisanie", [
+  step("exam-practice.1", "Czytanie ze zrozumieniem", card(
+    ["Najpierw przeczytaj pytanie. Szukaj informacji w tekście, nie tylko identycznych słów.", "Uwaga na przeczenia, godziny i zmianę planów. Odpowiedź musi wynikać z tekstu."],
+    [["The shop opens at nine, but on Sundays it is closed.", "Sklep otwiera się o dziewiątej, ale w niedziele jest zamknięty."], ["The ticket is free for children under twelve.", "Bilet jest bezpłatny dla dzieci poniżej dwunastu lat."]],
+    {intro:"Nie musisz rozumieć każdego słowa, aby znaleźć odpowiedź."}), [
+    choice("The shop opens at nine, but on Sundays it is closed. Can you shop there on Sunday?", "No", "Yes", "Only at nine"),
+    choice("The ticket is free for children under twelve. Who can get a free ticket?", "A ten-year-old child", "A twelve-year-old child", "An adult"),
+    choice("The bus leaves at 8.15, not 8.50. When does it leave?", "8.15", "8.50", "9.15"),
+    choice("Please leave your bags outside the library. Where should you leave your bag?", "Outside the library", "On a library desk", "At home")
+  ]),
+  step("exam-practice.2", "Reakcje językowe", card(
+    ["Dobierz odpowiedź do sytuacji: prośba, zaproszenie, przeprosiny lub pytanie o drogę.", "Zwróć uwagę, czy rozmówca pyta o informację, czy proponuje wspólne działanie."],
+    [["Would you like to come to my party? — I'd love to.", "Czy chcesz przyjść na moje przyjęcie? — Z przyjemnością."], ["I'm sorry I'm late. — That's all right.", "Przepraszam za spóźnienie. — Nic się nie stało."]],
+    {intro:"Wybierz odpowiedź, która pasuje do rozmowy, a nie tylko do pojedynczego słowa."}), [
+    choice("Kolega zaprasza cię na przyjęcie. Chcesz przyjąć zaproszenie.", "I'd love to.", "Never mind.", "Here you are."),
+    choice("Excuse me, where is the station?", "Turn left at the bank.", "It's half past two.", "I'm fine, thanks."),
+    choice("Could you open the window, please?", "Of course.", "You're welcome.", "Happy birthday!"),
+    choice("I'm sorry I'm late.", "That's all right.", "Nice to meet you.", "It's ten pounds.")
+  ]),
+  step("exam-practice.3", "Krótki e-mail", card(
+    ["Przeczytaj wszystkie punkty polecenia. Każdy punkt rozwiń przynajmniej jednym konkretnym szczegółem.", "Zacznij od powitania, podziel tekst na krótkie akapity i zakończ pożegnaniem. W informatorze CKE od 2024/2025 limit to **50–120 wyrazów** bez słów podanych w zadaniu. Sprawdź polecenie w swoim arkuszu.", "Na końcu sprawdź czasy, pisownię i czy odpowiedziałeś na wszystkie punkty."],
+    [["Hi Tom, last Saturday I visited a new sports centre with my sister.", "Cześć, Tom! W zeszłą sobotę odwiedziłem nowe centrum sportowe z siostrą."], ["I liked the swimming pool because the water was warm.", "Podobał mi się basen, ponieważ woda była ciepła."], ["Would you like to go there with me next weekend? See you soon!", "Czy chciałbyś pójść tam ze mną w przyszły weekend? Do zobaczenia!"]],
+    {intro:"Przykład pokazuje trzy elementy: wizytę, opinię z uzasadnieniem i zaproszenie. Nie jest pełną ocenianą pracą."}), [
+    choice("Które zdanie rozwija opinię o basenie?", "I liked it because the water was warm.", "It was nice.", "Hi Tom!"),
+    choice("Które zdanie zaprasza kolegę?", "Would you like to go with me?", "I went there yesterday.", "I don't know him."),
+    choice("Last Saturday I ___ a sports centre.", "visited", "visit", "will visit"),
+    choice("Co sprawdzić przed oddaniem pracy?", "Wszystkie punkty polecenia i limit słów", "Tylko powitanie", "Tylko długość pierwszego zdania")
+  ]),
+  step("exam-practice.4", "Jak słuchać nagrania", card(
+    ["Przed nagraniem przeczytaj pytania i przewiduj, jakiej informacji potrzebujesz.", "Podczas słuchania zwracaj uwagę na poprawki rozmówcy, np. actually (właściwie) lub sorry (przepraszam).", "Poniższe ćwiczenia są tekstową rozgrzewką, a nie testem słuchania."],
+    [["Let's meet at six. Actually, seven is better.", "Spotkajmy się o szóstej. Właściwie siódma będzie lepsza."], ["I wanted to buy a red bag, but I bought a blue one.", "Chciałem kupić czerwoną torbę, ale kupiłem niebieską."]],
+    {intro:"Słuchaj do końca wypowiedzi, zanim wybierzesz odpowiedź."}), [
+    choice("Let's meet at six. Actually, seven is better. What is the final suggestion?", "Seven", "Six", "Eight"),
+    choice("I wanted to buy a red bag, but I bought a blue one. What colour is the new bag?", "Blue", "Red", "Green"),
+    choice("We usually walk, but today we're taking the bus. How are they travelling today?", "By bus", "On foot", "By train"),
+    choice("The film starts at 5 p.m. Please arrive ten minutes earlier. When should you arrive?", "4.50 p.m.", "5.10 p.m.", "5.00 p.m.")
+  ])
 ]);

@@ -286,7 +286,7 @@ function openIntroModal() {
               <li><b>Bez ciasteczek, reklam i śledzenia.</b> Imię, klasa i postępy zostają tylko na Twoim urządzeniu.</li>
             </ul>
           </li>
-          <li>🔇 <b>Nie masz dźwięku?</b> W <i>Profil → Brak dźwięku</i> włączysz tryb, w którym gra dostosuje się do tej opcji i ukryje ćwiczenia wymagające słuchania.</li>
+          <li><label class="check"><input type="checkbox" data-setting="noSound" ${state.settings.noSound ? "checked" : ""}> 🔇 <b>Brak dźwięku</b></label> Ćwicz bez słuchania, lektora, efektów i muzyki. Ustawienie możesz zmienić w Profilu.</li>
           <li>☕ <b>Podoba Ci się?</b> Możesz postawić mi kawę BLIKIEM na numer telefonu. To zupełnie dobrowolne.
             <div id="blikBox" class="blik-box"><button class="btn" data-action="showBlik">📱 Pokaż numer BLIK</button></div>
           </li>
@@ -302,6 +302,7 @@ function openIntroModal() {
 
 function acceptTerms() {
   state.settings.termsAccepted = TERMS_VERSION;
+  startMusic();
   saveState();
   closeModal("introModal");
   setPageInert(false);

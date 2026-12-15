@@ -671,8 +671,13 @@ body.kids .mode-group .mode .ico { width: 54px; height: 54px; font-size: 2rem; }
 .mole-hole { position: relative; aspect-ratio: 1; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 70%, #6d4c41 0 45%, #a1887f 46% 60%, #c5e1a5 61%); cursor: pointer; overflow: hidden; }
 .mole-hole .mole { position: absolute; left: 0; right: 0; bottom: 18%; font-size: 2.4rem; transform: translateY(70%); transition: transform .15s; }
 .mole-hole.up .mole, .mole-hole.happy .mole { transform: translateY(0); }
-.mole-hole .carrot { position: absolute; top: 4%; right: 8%; font-size: 1.5rem; animation: pop .3s; }
+.mole-hole .carrot { position: absolute; top: 4%; right: 8%; font-size: 1.5rem; display: none; }
+.mole-hole.happy .carrot { display: block; animation: pop .3s; }
+.mole-hole > * { pointer-events: none; }
 
 .score-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .score-grid .score-card { margin-bottom: 0; }
 .score-card h3 { margin: 0 0 6px; }
+
+.word-example { font-size: .85em; line-height: 1.4; margin-top: .65rem; padding: .5rem; border-top: 1px solid currentColor; }
+.word-example .speak { font-size: .85em; }

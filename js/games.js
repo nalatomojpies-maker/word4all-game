@@ -1671,11 +1671,21 @@ function startMole(api) {
   const holes = Array.from({ length: HOLES }, () => ({ mole: false, happy: false, until: 0 }));
   let score = 0;
 
+  // The buttons are built once and only updated afterwards: replacing them between "press" and "release"
+  // would swallow the tap (the click would have no target).
+  api.stage.innerHTML = `<div class="moles">${holes.map((hole, index) => `
+    <button class="mole-hole" data-hole="${index}" aria-label="Norka ${index + 1}"><span class="mole"></span><span class="carrot">🥕</span></button>`).join("")}</div>`;
+  const buttons = [...api.stage.querySelectorAll(".mole-hole")];
+
   function draw() {
-    api.stage.innerHTML = `<div class="moles">${holes.map((hole, index) => `
-      <button class="mole-hole ${hole.mole ? "up" : ""} ${hole.happy ? "happy" : ""}" data-hole="${index}" aria-label="Norka ${index + 1}">
-        <span class="mole">${hole.happy ? "😊" : hole.mole ? "🐹" : ""}</span>${hole.happy ? `<span class="carrot">🥕</span>` : ""}
-      </button>`).join("")}</div>`;
+    holes.forEach((hole, index) => {
+      const button = buttons[index];
+      button.classList.toggle("up", hole.mole);
+      button.classList.toggle("happy", hole.happy);
+      const face = hole.happy ? "😊" : hole.mole ? "🐹" : "";
+      const mole = button.firstElementChild;
+      if (mole.textContent !== face) mole.textContent = face;
+    });
     api.setInfo(`⏱ ${api.timeLeft} s · 🥕 ${score}`);
   }
   function popUp() {

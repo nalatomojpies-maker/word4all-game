@@ -38,7 +38,17 @@ function makeReverbImpulse(context) {
   return buffer;
 }
 
+function muteAll() {
+  stopMusic();
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  musicDuck = 1;
+  // Drop queued notes and the reverb tail as well as future effects.
+  if (audioCtx) audioCtx.close().catch(() => {});
+  audioCtx = musicGain = sfxGain = noiseBuffer = null;
+}
+
 function ensureAudio() {
+  if (state.settings.noSound || !termsAccepted()) return null;
   try {
     if (!audioCtx) {
       const Ctor = window.AudioContext || window.webkitAudioContext;
@@ -379,7 +389,7 @@ function updateMusicButton() {
   button.textContent = playing ? "🎵" : "🔇";
   button.classList.toggle("off", !playing);
   button.setAttribute("aria-pressed", String(playing));
-  button.title = playing && musicTimer ? `Muzyka: ${MUSIC_TRACKS[musicTrackIndex].name}` : "Muzyka w tle";
+  button.title = state.settings.noSound ? "Tryb cichy • zmień w Profilu" : playing && musicTimer ? `Muzyka: ${MUSIC_TRACKS[musicTrackIndex].name}` : "Muzyka w tle";
 }
 
 /** First user gesture: browsers allow audio only after it. */
@@ -414,7 +424,7 @@ function pauseAudioWhenHidden() {
 // Speech: English words (Polish messages are deliberately not read aloud)
 // ====================================================================
 function speakText(text, lang, rate) {
-  if (!speechAvailable() || !text) return;
+  if (!termsAccepted() || !speechAvailable() || !text) return;
   try {
     speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);

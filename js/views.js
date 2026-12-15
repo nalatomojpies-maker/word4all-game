@@ -90,7 +90,7 @@ const MODE_GROUPS = [
 ];
 
 function groupedModes(modes) {
-  const groups = MODE_GROUPS.map((group) => ({ title: group.title, modes: modes.filter((mode) => group.ids.includes(mode.id)) }));
+  const groups = MODE_GROUPS.map((group) => ({ title: state.settings.noSound ? group.title.replace("Patrz i słuchaj", "Obrazki i fiszki") : group.title, modes: modes.filter((mode) => group.ids.includes(mode.id)) }));
   const known = MODE_GROUPS.flatMap((group) => group.ids);
   groups[groups.length - 1].modes.push(...modes.filter((mode) => !known.includes(mode.id)));
   return groups.filter((group) => group.modes.length > 0);
@@ -191,8 +191,8 @@ function trainingOptionsHtml() {
     </div>
     ${hasSentences ? `<h3>Układanie zdań – wybierz temat</h3>
       <div class="chips">
-        <button class="chip ${settings.grammarTopics.length === 0 ? "active" : ""}" data-action="allGrammar">Wszystkie</button>
-        ${sentenceUnits().map((unit) => `<button class="chip ${settings.grammarTopics.includes(unit.id) ? "active" : ""}" data-action="toggleGrammar" data-id="${unit.id}">${unit.icon} ${esc(unit.title)}</button>`).join("")}
+        <button class="chip ${settings.grammarTopics.length === 0 ? "active" : ""}" data-action="allGrammar">Wszystkie szkolne</button>
+        ${sentenceUnits().map((unit) => `<button class="chip ${settings.grammarTopics.includes(unit.id) ? "active" : ""}" data-action="toggleGrammar" data-id="${unit.id}">${unit.icon} ${esc(unit.title)}${extraIds.has(unit.id) ? " (dodatkowe)" : ""}</button>`).join("")}
       </div>` : ""}
     <p class="muted">Wybrano słów: <b>${getPool().length}</b> · długość ćwiczenia: ${sessionLength()}</p>`;
 }
@@ -243,12 +243,13 @@ function renderSettings() {
     </section>
     <section class="card">
       <h2>Dźwięk</h2>
-      <label class="check"><input type="checkbox" data-setting="music" ${settings.music ? "checked" : ""}> Cicha muzyka w menu 🎵</label>
+      ${state.settings.noSound ? '<p class="muted">Tryb cichy jest aktywny. Poniższe ustawienia muzyki, efektów i lektora zostaną przywrócone po wyłączeniu ciszy.</p>' : ""}
+      <label class="check"><input type="checkbox" data-setting="music" ${settings.noSound ? "disabled" : ""} ${settings.music ? "checked" : ""}> Cicha muzyka w menu 🎵</label>
       <label class="field" for="volumeRange">Głośność muzyki: <b id="volumeLabel">${Math.round(settings.musicVolume * 100)}%</b></label>
-      <input type="range" id="volumeRange" data-setting="musicVolume" min="0" max="100" step="5" value="${Math.round(settings.musicVolume * 100)}">
-      <label class="check" style="margin-top:14px"><input type="checkbox" data-setting="noSound" ${settings.noSound ? "checked" : ""}> 🔇 Brak dźwięku – ukryj ćwiczenia ze słuchaniem (Wskaż obrazek, Dyktando i zadania „posłuchaj”)</label>
-      <label class="check" style="margin-top:10px"><input type="checkbox" data-setting="sound" ${settings.sound ? "checked" : ""}> Efekty dźwiękowe (kliknięcia, dobra / zła odpowiedź, nagrody)</label>
-      <label class="check" style="margin-top:10px"><input type="checkbox" data-setting="autoSpeak" ${settings.autoSpeak ? "checked" : ""}> Automatycznie czytaj angielskie słowa</label>
+      <input type="range" id="volumeRange" data-setting="musicVolume" ${settings.noSound ? "disabled" : ""} min="0" max="100" step="5" value="${Math.round(settings.musicVolume * 100)}">
+      <label class="check" style="margin-top:14px"><input type="checkbox" data-setting="noSound" data-rerender="1" ${settings.noSound ? "checked" : ""}> 🔇 Brak dźwięku – wycisz muzykę, efekty i lektora. Ukryj Dyktando i Wskaż obrazek. W klasie 0 dopasowuj napisy do obrazków.</label>
+      <label class="check" style="margin-top:10px"><input type="checkbox" data-setting="sound" ${settings.noSound ? "disabled" : ""} ${settings.sound ? "checked" : ""}> Efekty dźwiękowe (kliknięcia, dobra / zła odpowiedź, nagrody)</label>
+      <label class="check" style="margin-top:10px"><input type="checkbox" data-setting="autoSpeak" ${settings.noSound ? "disabled" : ""} ${settings.autoSpeak ? "checked" : ""}> Automatycznie czytaj angielskie słowa</label>
       <p class="muted small">Przeglądarki włączają dźwięk dopiero po pierwszym dotknięciu ekranu. Czytane są tylko angielskie słowa.</p>
     </section>
     <section class="card danger-zone">

@@ -208,7 +208,7 @@ function handleSettingChange(element) {
     if (label) label.textContent = `${Math.round(state.settings.musicVolume * 100)}%`;
   }
   if (key === "noSound") {
-    if (state.settings.noSound) stopMusic();
+    if (state.settings.noSound) muteAll();
     else startMusic(); // a fresh random track
     updateMusicButton();
   }

@@ -20,6 +20,7 @@ function startReview(grade) {
 function renderLearn() {
   const grade = learnGrade ?? currentGrade();
   const units = availableUnitsForGrade(grade);
+  const extras = unitsForGrade(grade, true).filter(isUnitAvailable);
   const totalSteps = units.reduce((sum, unit) => sum + unit.steps.length, 0);
   const passedSteps = units.reduce((sum, unit) => sum + unitPassedCount(unit), 0);
   const info = GRADE_INFO[grade];
@@ -31,8 +32,8 @@ function renderLearn() {
     <div class="chips grade-chips" role="tablist" aria-label="Wybierz klasę">
       ${GRADE_INFO.map((entry) => `<button class="chip ${entry.id === grade ? "active" : ""}" data-action="learnGrade" data-grade="${entry.id}">${entry.emoji} ${entry.id === 0 ? "0" : entry.id}${entry.id === currentGrade() ? " ★" : ""}</button>`).join("")}
     </div>
-    <p class="muted center-text">${info.label} · zaliczone kroki: <b>${passedSteps}/${totalSteps}</b></p>
-    ${units.length === 0 && state.settings.noSound ? `<section class="card"><p>🔇 Tryb „Brak dźwięku” jest włączony. Zadania tej klasy wymagają słuchania, więc są ukryte. Możesz wyłączyć tryb w Profilu.</p></section>` : ""}
+    <p class="muted center-text">${info.label} · ścieżka szkolna · zaliczone kroki: <b>${passedSteps}/${totalSteps}</b></p>
+    ${grade === 0 && state.settings.noSound ? `<section class="card"><p>🔇 Tryb „Brak dźwięku” jest włączony. Dopasuj napis z karty do obrazka. Jeśli jeszcze nie czytasz, poproś o pomoc w rozpoznawaniu napisów.</p></section>` : ""}
     <section class="grid lessons">
       ${units.map((unit) => {
         const passed = unitPassedCount(unit);
@@ -49,8 +50,15 @@ function renderLearn() {
         </article>`;
       }).join("")}
     </section>
-    ${units.length > 0 ? `<section class="card"><h2>Powtórka</h2><p class="muted">10 losowych pytań ze wszystkich tematów ${esc(info.label.toLowerCase())}.</p>
-      <button class="btn" data-action="startReview" data-grade="${grade}">🎲 Test powtórkowy</button></section>` : ""}`;
+    ${units.length > 0 ? `<section class="card"><h2>Powtórka</h2><p class="muted">10 losowych pytań z tematów szkolnych ${esc(info.label.toLowerCase())}.</p>
+      <button class="btn" data-action="startReview" data-grade="${grade}">🎲 Test powtórkowy</button></section>` : ""}
+    ${extras.length ? `<section class="card">
+      <h2>Angielski dodatkowy – dla chętnych</h2>
+      <p>Te lekcje nie wpływają na ukończenie klasy ani na test powtórkowy.</p>
+      ${extras.map(unit => `<article><h3>${unit.icon} ${esc(unit.title)}</h3>
+        <p>${esc(unit.summary)} · ${unitPassedCount(unit)}/${unit.steps.length} kroków</p>
+        <button class="btn" data-action="openUnit" data-id="${unit.id}">${isUnitDone(unit) ? "Powtórz" : unitPassedCount(unit) ? "Dalej" : "Start"} →</button></article>`).join("")}
+    </section>` : ""}`;
 }
 
 function renderUnit() {
@@ -58,7 +66,7 @@ function renderUnit() {
   app.innerHTML = `
     <button class="btn ghost" data-action="nav" data-view="learn">← Wszystkie tematy</button>
     <section class="card hero" style="margin-top:12px">
-      <div class="unit-head"><span class="lesson-ico big">${unit.icon}</span><div><h1>${esc(unit.title)}</h1><p>${esc(unit.summary)}</p></div></div>
+      <div class="unit-head"><span class="lesson-ico big">${unit.icon}</span><div><h1>${esc(unit.title)}</h1>${extraIds.has(unit.id) ? "<strong>Angielski dodatkowy – dla chętnych</strong>" : ""}<p>${esc(unit.summary)}</p></div></div>
     </section>
     <ol class="steps">
       ${unit.steps.map((stepData, index) => {
@@ -82,9 +90,9 @@ const TIMELINE_KINDS = {
   now: { caption: "Dzieje się właśnie TERAZ.", draw: () => `<circle cx="160" cy="40" r="15" class="tl-pulse"/><circle cx="160" cy="40" r="9" class="tl-dot"/>` },
   past: { caption: "Stało się w przeszłości i już się skończyło.", draw: () => `<circle cx="80" cy="40" r="9" class="tl-dot"/><text x="80" y="22" class="tl-mark">✔</text>` },
   pastlong: { caption: "W przeszłości coś trwało (fala), gdy nagle coś się stało (błyskawica).", draw: () => `<path d="M40 40 q10 -10 20 0 t20 0 t20 0 t20 0" class="tl-wave"/><text x="90" y="30" class="tl-mark">⚡</text>` },
-  future: { caption: "Stanie się w przyszłości.", draw: () => `<circle cx="250" cy="40" r="9" class="tl-dot"/><text x="250" y="22" class="tl-mark">?</text>` },
+  future: { caption: "Przewidujemy przyszłość.", draw: () => `<circle cx="250" cy="40" r="9" class="tl-dot"/><text x="250" y="22" class="tl-mark">?</text>` },
   plan: { caption: "Już teraz mamy plan na przyszłość.", draw: () => `<path d="M160 40 Q205 5 250 34" class="tl-arc"/><text x="160" y="24" class="tl-mark">📋</text><circle cx="250" cy="40" r="8" class="tl-dot"/>` },
-  perfect: { caption: "Stało się kiedyś (nie mówimy kiedy), ale liczy się TERAZ.", draw: () => `<circle cx="80" cy="40" r="8" class="tl-dot"/><path d="M80 34 Q120 0 158 32" class="tl-arc"/><circle cx="160" cy="40" r="6" class="tl-now"/>` },
+  perfect: { caption: "Przeszłość ma związek z teraźniejszością.", draw: () => `<circle cx="80" cy="40" r="8" class="tl-dot"/><path d="M80 34 Q120 0 158 32" class="tl-arc"/><circle cx="160" cy="40" r="6" class="tl-now"/>` },
   since: { caption: "Zaczęło się w przeszłości i trwa do teraz.", draw: () => `<rect x="70" y="34" width="90" height="12" rx="6" class="tl-bar"/>` },
   usedto: { caption: "Kiedyś działo się regularnie, a teraz już nie.", draw: () => `${[40, 70, 100].map((x) => `<circle cx="${x}" cy="40" r="7" class="tl-dot"/>`).join("")}<text x="160" y="24" class="tl-mark">✖</text>` },
   unreal: { caption: "Tylko w wyobraźni – to się (raczej) nie dzieje.", draw: () => `<ellipse cx="160" cy="34" rx="44" ry="18" class="tl-cloud"/><text x="160" y="40" class="tl-mark">💭</text>` },
@@ -105,7 +113,7 @@ function timelineSvg(kind) {
 }
 
 /** Sentence pattern: role-coloured blocks. Roles: S who, H helper verb, V verb, N not, Q question word, R rest. */
-const PATTERN_ROLES = { S: "kto?", Q: "pytajnik", H: "pomocnik", N: "przeczenie", V: "czasownik", R: "reszta" };
+const PATTERN_ROLES = { S: "kto?", Q: "słowo pytające", H: "pomocnik", N: "przeczenie", V: "czasownik", R: "reszta" };
 
 function patternHtml(rows) {
   const used = new Set(rows.flatMap((row) => row.parts.map(([role]) => role)));
@@ -172,9 +180,9 @@ function renderStepCard() {
     ? `<div class="vocab-grid">${cardData.vocab.words.map((word) => {
         const emoji = emojiByEn(word, cardData.vocab.topic);
         const base = BUILT_IN_WORDS.find((entry) => normalize(entry.en) === normalize(word));
-        return `<button class="vocab-tile" data-action="speak" data-text="${esc(word)}" aria-label="Posłuchaj: ${esc(word)}">
-          ${emoji ? `<span class="vt-emoji">${emoji}</span>` : ""}<span class="vt-word">${esc(word)}</span>${base ? `<small>${esc(base.pl)}</small>` : ""}<span class="vt-speak">🔊</span></button>`;
-      }).join("")}</div><p class="muted center-text">Dotknij kafelka, aby posłuchać. Potem sprawdź, co zapamiętałeś!</p>` : "";
+        return `<button class="vocab-tile" ${state.settings.noSound ? "disabled" : `data-action="speak" data-text="${esc(word)}" aria-label="Posłuchaj: ${esc(word)}"`}>
+          ${emoji ? `<span class="vt-emoji">${emoji}</span>` : ""}<span class="vt-word">${esc(word)}</span>${base ? `<small>${esc(base.pl)}</small>` : ""}${state.settings.noSound ? "" : '<span class="vt-speak">🔊</span>'}</button>`;
+      }).join("")}</div><p class="muted center-text">${state.settings.noSound ? "Zapamiętaj słowa i obrazki." : "Dotknij kafelka, aby posłuchać."} Potem sprawdź, co zapamiętałeś!</p>` : "";
 
   const table = cardData.table
     ? `<div class="table-wrap"><table class="ltable"><thead><tr>${cardData.table.head.map((cell) => `<th>${richText(cell)}</th>`).join("")}</tr></thead>

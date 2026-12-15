@@ -33,7 +33,7 @@ function sentenceTokenLimit() {
 function candidatesFor(modeId) {
   const grade = currentGrade();
   const pool = getPool();
-  const withPictures = pool.filter((word) => emojiFor(word));
+  const withPictures = pool.filter((word) => quizPicture(word));
   /** Young pupils get words with our own illustrations (one consistent style); falls back to emoji if too few. */
   const artOnly = (list) => {
     const drawn = list.filter(hasArt);
@@ -44,13 +44,13 @@ function candidatesFor(modeId) {
   const pictureWords = () => {
     if (withPictures.length >= 8) return artOnly(withPictures);
     const { topics } = state.settings;
-    return allWords().filter((word) => word.grade <= grade && emojiFor(word) && (topics.length === 0 || topics.includes(word.topic)));
+    return allWords().filter((word) => word.grade <= grade && quizPicture(word) && (topics.length === 0 || topics.includes(word.topic)));
   };
   switch (modeId) {
     case "listenpick":
     case "memory":
     case "pictures":
-      return pictureWords();
+      return modeId === "memory" ? uniqueMemoryPictures(pictureWords()) : pictureWords();
     case "cards":
     case "match":
       return preferPictures(pool);
@@ -64,7 +64,7 @@ function candidatesFor(modeId) {
     case "sentences": {
       const { grammarTopics } = state.settings;
       return SENTENCES.filter((sentence) =>
-        sentence.grade <= grade && (grammarTopics.length === 0 || grammarTopics.includes(sentence.topic)) &&
+        sentence.grade <= grade && (grammarTopics.length === 0 ? !extraIds.has(sentence.topic) : grammarTopics.includes(sentence.topic)) &&
         sentence.en.replace(/[.?!]+$/, "").split(" ").length <= sentenceTokenLimit());
     }
     case "gaps":
@@ -74,6 +74,17 @@ function candidatesFor(modeId) {
     default:
       return pool;
   }
+}
+
+// A picture must identify only one pair, especially for non-reading pupils.
+function uniqueMemoryPictures(words) {
+  const seen = new Set();
+  return words.filter(word => {
+    const picture = quizPicture(word);
+    if (!picture || seen.has(picture)) return false;
+    seen.add(picture);
+    return true;
+  });
 }
 
 const memoryPairs = () => (currentGrade() === 0 ? 3 : { easy: 3, medium: 5, hard: 8 }[difficulty()]);
@@ -106,7 +117,28 @@ function startSession(modeId, options = {}) {
   const roundSize = roundSizeFor(modeId);
   let count = Math.min(options.length || sessionLength(), candidates.length);
   if (roundSize > 1) count = Math.max(Math.min(roundSize, candidates.length), count - (count % roundSize));
-  openSession(modeId, pickWords(candidates, count));
+  const picked = pickWords(candidates, count);
+  if (modeId === "match") {
+    // Defer overlapping translations to another round when possible.
+    const remaining = [...picked];
+    picked.length = 0;
+    while (remaining.length) {
+      const round = [];
+      while (round.length < roundSize) {
+        const i = remaining.findIndex(w => round.every(other => !wordsConflict(w, other)));
+        if (i < 0) break;
+        round.push(remaining.splice(i, 1)[0]);
+      }
+      if (round.length < 2) break;
+      picked.push(...round);
+      if (round.length < roundSize) break;
+    }
+    if (!picked.length) {
+      toast("Wybierz więcej słów o różnych znaczeniach.");
+      return false;
+    }
+  }
+  openSession(modeId, picked);
   return mode !== undefined;
 }
 
@@ -351,14 +383,16 @@ function finishTyping(isCorrect) {
 
 /** Options for a picture-choice: the word plus distractors that have pictures, as {value, emoji}. */
 function pictureOptions(word, count) {
-  const everyPicture = allWords().filter((other) => emojiFor(other));
+  if (count <= 0) return [];
+  if (count === 1) return [{ value: word.en, emoji: emojiFor(word) }];
+  const everyPicture = allWords().filter((other) => quizPicture(other));
   const sameStyle = hasArt(word) ? everyPicture.filter(hasArt) : everyPicture;
   const withPictures = sameStyle.length >= count + 4 ? sameStyle : everyPicture;
-  const distractorWords = shuffle(withPictures.filter((other) => other.id !== word.id && normalize(other.en) !== normalize(word.en)))
+  const distractorWords = shuffle(withPictures.filter((other) => other.id !== word.id && !answersOverlap(other.en, word.en) && !answersOverlap(other.pl, word.pl)))
     .sort((a, b) => Number(b.topic === word.topic) - Number(a.topic === word.topic));
   const unique = [];
   for (const candidate of distractorWords) {
-    if (!unique.some((entry) => normalize(entry.en) === normalize(candidate.en))) unique.push(candidate);
+    if (emojiFor(candidate) !== emojiFor(word) && !unique.some((entry) => answersOverlap(entry.en, candidate.en) || answersOverlap(entry.pl, candidate.pl) || emojiFor(entry) === emojiFor(candidate))) unique.push(candidate);
     if (unique.length === count - 1) break;
   }
   return shuffle([word, ...unique]).map((entry) => ({ value: entry.en, emoji: emojiFor(entry) }));
@@ -439,7 +473,7 @@ function gappedWord(word) {
   const letters = [...word];
   const letterPositions = letters.map((char, index) => (/[a-z]/i.test(char) ? index : -1)).filter((index) => index >= 0);
   const keepFirst = difficulty() !== "hard";
-  const hideable = keepFirst ? letterPositions.slice(1) : letterPositions;
+  const hideable = keepFirst && letterPositions.length > 1 ? letterPositions.slice(1) : letterPositions;
   const hideCount = Math.min(hideable.length, Math.max(1, Math.round(letterPositions.length * GAP_SHARE[difficulty()])));
   const hidden = new Set(shuffle(hideable).slice(0, hideCount));
   return letters.map((char, index) => (hidden.has(index) ? "_" : char)).join("");
@@ -447,7 +481,7 @@ function gappedWord(word) {
 
 function renderGaps() {
   const word = currentWord();
-  const picture = emojiFor(word);
+  const picture = quizPicture(word);
   const showPicture = picture && difficulty() !== "hard";
   const promptHtml = `
     ${kindChip(word.topic, "uzupełnij brakujące litery")}
@@ -463,7 +497,7 @@ function renderCards() {
   const word = currentWord();
   const grade = currentGrade();
   const picture = emojiFor(word);
-  const usePicture = grade <= 2 && picture;
+  const usePicture = grade <= 2 && quizPicture(word);
   const { promptField, answerField } = directionFields(pickDirection());
   const front = usePicture
     ? `${emojiBig(picture)}`
@@ -471,7 +505,7 @@ function renderCards() {
   const back = usePicture
     ? `<div class="prompt">${esc(word.en)}</div><p class="hint" style="color:inherit">${esc(word.pl)}</p>${speakButton(word.en)}`
     : `<div class="prompt">${esc(word[answerField])}</div>${answerField === "en" ? speakButton(word.en) : ""}`;
-  session.current = { word, flipped: false, front, back };
+  session.current = { word, flipped: false, front, back: back + wordExampleHtml(word) };
   stageElement().innerHTML = `
     ${kindChip(word.topic, "fiszka")}
     <div class="flashcard" id="card" data-action="flip"></div>
@@ -542,7 +576,7 @@ function flipMemory(button) {
 // ---------- Matching pairs ----------
 function renderMatchRound() {
   const roundWords = session.items.slice(session.index, session.index + matchRoundSize());
-  const pictureMode = currentGrade() <= 2 && roundWords.every((word) => emojiFor(word));
+  const pictureMode = currentGrade() <= 2 && roundWords.every((word) => quizPicture(word)) && new Set(roundWords.map(emojiFor)).size === roundWords.length;
   session.current = { roundWords, pictureMode, matched: 0, wrongIds: new Set(), selected: null };
   const button = (word, side, content, extra = "") =>
     `<button class="pair ${extra}" data-action="pickMatch" data-side="${side}" data-id="${word.id}">${content}</button>`;
@@ -706,7 +740,7 @@ function pickTile(index) {
   current.picked.push(index);
   if (current.picked.length === current.slots) {
     const built = current.picked.map((tileIndex) => current.tiles[tileIndex].text).join(current.joiner);
-    finishTiles(normalize(built) === normalize(current.answer));
+    finishTiles(normalize(built) === normalize(current.answer) || (current.joiner === " " && sentenceAlternativeCorrect(built, current.answer)));
     return;
   }
   current.draw();
@@ -745,16 +779,26 @@ function renderStepQuestion() {
       mountTyping(item, item.a, kindChipRaw("✏️", "Uzupełnij", "wpisz brakujące słowo") + promptHtml(item.q), {}, "");
       $("#typeInput").placeholder = "wpisz brakujące słowo(-a)";
       break;
+    case "visual": {
+      mountPicChoice(item, item.a, pathPictureOptions(item),
+        kindChip(item.topic, "dopasuj obrazek") + promptHtml(item.a),
+        "Wskaż obrazek pasujący do słowa z karty.", false);
+      break;
+    }
     case "pic": {
       const options = pathPictureOptions(item);
+      if (options.length < 2) { renderPathMeaningFallback(item); break; }
       mountPicChoice(item, item.a, options, `${kindChip(item.topic, "wskaż obrazek")}<button class="big-speak" data-action="speak" data-text="${esc(item.a)}" aria-label="Odtwórz słowo">🔊</button>`, `Posłuchaj i dotknij obrazka. ${topicKind(item.topic).ask}`);
       speak(item.a);
       break;
     }
-    case "see":
-      mountChoice(item, item.a, shuffle(pathWordOptions(item)), kindChip(item.topic, "nazwa obrazka") + emojiBig(emojiByEn(item.a, item.topic)), `${topicKind(item.topic).ask} Wybierz słowo`);
+    case "see": {
+      const options = pathWordOptions(item);
+      if (options.length < 2) { renderPathMeaningFallback(item); break; }
+      mountChoice(item, item.a, shuffle(options), kindChip(item.topic, "nazwa obrazka") + emojiBig(emojiByEn(item.a, item.topic)), `${topicKind(item.topic).ask} Wybierz słowo`);
       session.current.speakAfter = true;
       break;
+    }
     case "tr": {
       mountChoice(item, item.a, shuffle(pathMeaningOptions(item)), `${kindChip(item.topic, "znaczenie po polsku")}<div class="prompt">${esc(item.en)} ${speakButton(item.en)}</div>`, "Wybierz polskie znaczenie");
       if (state.settings.autoSpeak) speak(item.en);
@@ -767,20 +811,42 @@ function renderStepQuestion() {
 
 /** Options for pic / see exercises: the answer plus two other words of the step. */
 function pathWordOptions(item) {
-  const others = shuffle(item.pool.filter((word) => normalize(word) !== normalize(item.a))).slice(0, 2);
-  return [item.a, ...others];
+  // In preschool use only symbols already introduced together on this card.
+  // Never send a pre-reader to the Polish text fallback.
+  const picture = en => ["pic", "visual"].includes(item.kind) ? emojiByEn(en, item.topic) : quizPicture({en, topic:item.topic});
+  if (!picture(item.a)) return [];
+  const result = [item.a];
+  for (const word of shuffle(item.pool)) {
+    const image = picture(word);
+    if (!image || result.some(other => answersOverlap(other, word) || emojiByEn(other, item.topic) === image)) continue;
+    result.push(word);
+    if (result.length === 3) break;
+  }
+  return result;
 }
 const pathPictureOptions = (item) =>
   shuffle(pathWordOptions(item)).map((value) => ({ value, emoji: emojiByEn(value, item.topic) }));
 
+function renderPathMeaningFallback(item) {
+  const target = BUILT_IN_WORDS.find(w => w.topic === item.topic && normalize(w.en) === normalize(item.a));
+  if (!target) { mountTyping(item, item.a, `<div class="prompt">${esc(item.a)}</div>`, {}, ""); return; }
+  const options = [target.pl];
+  for (const w of shuffle(BUILT_IN_WORDS.filter(w => w.topic === item.topic))) {
+    if (!options.some(x => answersOverlap(x,w.pl))) options.push(w.pl);
+    if (options.length >= 3) break;
+  }
+  mountChoice(item, target.pl, shuffle(options), `<div class="prompt">${esc(item.a)} ${speakButton(item.a)}</div>`, "Wybierz polskie znaczenie");
+}
+
 function pathMeaningOptions(item) {
   const meanings = item.pool
     .filter((word) => normalize(word) !== normalize(item.en))
-    .map((word) => BUILT_IN_WORDS.find((entry) => normalize(entry.en) === normalize(word)).pl);
+    .map((word) => BUILT_IN_WORDS.find((entry) => entry.topic === item.topic && normalize(entry.en) === normalize(word))?.pl)
+    .filter(Boolean);
   const options = [item.a];
   for (const meaning of shuffle(meanings)) {
     if (options.length === 4) break;
-    if (!options.some((existing) => normalize(existing) === normalize(meaning))) options.push(meaning);
+    if (!options.some((existing) => answersOverlap(existing, meaning))) options.push(meaning);
   }
   return options;
 }

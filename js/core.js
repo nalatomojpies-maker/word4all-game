@@ -121,12 +121,408 @@ const seededShuffle = (list, seedText) => {
 const hasPolishChars = (text) => /[ąćęłńóśźż]/i.test(text);
 const dayKey = (date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 
+const answerKey = (text) => normalize(text.replace(/['’]/g, "")).replace(/^to /, "");
+const aliases = [
+  [
+    "biscuit",
+    "cookie"
+  ],
+  [
+    "queue",
+    "line"
+  ],
+  [
+    "postbox",
+    "mailbox"
+  ],
+  [
+    "mum",
+    "mom",
+    "mommy",
+    "mummy"
+  ],
+  [
+    "practise",
+    "practice"
+  ],
+  [
+    "metre",
+    "meter"
+  ],
+  [
+    "kilometre",
+    "kilometer"
+  ],
+  [
+    "learnt",
+    "learned"
+  ],
+  [
+    "dreamt",
+    "dreamed"
+  ],
+  [
+    "travelled",
+    "traveled"
+  ],
+  [
+    "favourite colour",
+    "favorite color"
+  ],
+  [
+    "colour",
+    "color"
+  ],
+  [
+    "grey",
+    "gray"
+  ],
+  [
+    "neighbour",
+    "neighbor"
+  ],
+  [
+    "favourite",
+    "favorite"
+  ],
+  [
+    "centre",
+    "center"
+  ],
+  [
+    "apologise",
+    "apologize"
+  ],
+  [
+    "theatre",
+    "theater"
+  ],
+  [
+    "flat",
+    "apartment"
+  ],
+  [
+    "lorry",
+    "truck"
+  ],
+  [
+    "rubber",
+    "eraser"
+  ],
+  [
+    "pavement",
+    "sidewalk"
+  ],
+  [
+    "lift",
+    "elevator"
+  ],
+  [
+    "trousers",
+    "pants"
+  ],
+  [
+    "autumn",
+    "fall"
+  ],
+  [
+    "maths",
+    "math"
+  ],
+  [
+    "football",
+    "soccer"
+  ],
+  [
+    "trainers",
+    "sneakers"
+  ],
+  [
+    "mobile phone",
+    "cell phone"
+  ],
+  [
+    "pyjamas",
+    "pajamas"
+  ],
+  [
+    "holiday",
+    "vacation"
+  ],
+  [
+    "rubbish",
+    "trash",
+    "garbage"
+  ],
+  [
+    "chips",
+    "fries",
+    "french fries"
+  ],
+  [
+    "crisps",
+    "potato chips"
+  ],
+  [
+    "jumper",
+    "sweater"
+  ],
+  [
+    "aeroplane",
+    "airplane"
+  ],
+  [
+    "programme",
+    "program"
+  ],
+  [
+    "tyre",
+    "tire"
+  ],
+  [
+    "jewellery",
+    "jewelry"
+  ],
+  [
+    "travelling",
+    "traveling"
+  ],
+  [
+    "cancelled",
+    "canceled"
+  ],
+  [
+    "organise",
+    "organize"
+  ],
+  [
+    "analyse",
+    "analyze"
+  ],
+  [
+    "trolley",
+    "shopping trolley",
+    "shopping cart"
+  ],
+  [
+    "petrol",
+    "gasoline"
+  ],
+  [
+    "underground",
+    "subway",
+    "metro"
+  ],
+  [
+    "plane",
+    "aeroplane",
+    "airplane"
+  ],
+  [
+    "car park",
+    "parking lot"
+  ],
+  [
+    "motorway",
+    "freeway"
+  ],
+  [
+    "shopping centre",
+    "shopping center",
+    "shopping mall"
+  ],
+  [
+    "yoghurt",
+    "yogurt"
+  ],
+  [
+    "cinema",
+    "movie theater"
+  ],
+  [
+    "film",
+    "movie"
+  ],
+  [
+    "school bag",
+    "schoolbag"
+  ],
+  [
+    "email",
+    "e-mail"
+  ],
+  [
+    "look after",
+    "take care of"
+  ],
+  [
+    "present",
+    "gift"
+  ],
+  [
+    "bike",
+    "bicycle"
+  ],
+  [
+    "motorbike",
+    "motorcycle"
+  ],
+  [
+    "chemist's",
+    "pharmacy",
+    "drugstore"
+  ],
+  [
+    "return ticket",
+    "round-trip ticket",
+    "round trip ticket"
+  ],
+  [
+    "single ticket",
+    "one-way ticket",
+    "one way ticket"
+  ],
+  [
+    "bin",
+    "trash can",
+    "garbage can"
+  ],
+  [
+    "sweets",
+    "candy"
+  ],
+  [
+    "shop",
+    "store"
+  ],
+  [
+    "shop assistant",
+    "sales assistant",
+    "sales clerk"
+  ],
+  [
+    "torch",
+    "flashlight"
+  ],
+  [
+    "ill",
+    "sick"
+  ],
+  [
+    "stomach ache",
+    "stomachache"
+  ],
+  [
+    "plaster",
+    "band-aid",
+    "adhesive bandage"
+  ],
+  [
+    "postman",
+    "mailman",
+    "mail carrier"
+  ],
+  [
+    "postcard",
+    "post card"
+  ],
+  [
+    "TV",
+    "television"
+  ],
+  [
+    "dad",
+    "daddy"
+  ],
+  [
+    "grandma",
+    "grandmother"
+  ],
+  [
+    "grandpa",
+    "grandfather"
+  ],
+  [
+    "the USA",
+    "USA",
+    "the United States",
+    "the United States of America"
+  ],
+  [
+    "the UK",
+    "UK",
+    "the United Kingdom"
+  ],
+  [
+    "dziekuje",
+    "dzieki"
+  ],
+  [
+    "Hello!",
+    "Hi!"
+  ],
+  [
+    "Goodbye!",
+    "Bye!"
+  ],
+  [
+    "do widzenia",
+    "pa"
+  ],
+  [
+    "I am hungry",
+    "I’m hungry"
+  ],
+  [
+    "What is your name?",
+    "What's your name?"
+  ],
+  [
+    "I do not know",
+    "I don't know"
+  ],
+  [
+    "I do not understand",
+    "I don't understand"
+  ],
+  [
+    "I do not mind",
+    "I don't mind"
+  ],
+  [
+    "It is up to you",
+    "It's up to you."
+  ],
+  [
+    "I am fine, thank you.",
+    "I'm fine, thank you."
+  ]
+];
+// Synonyms whose Polish prompt is the same ("szukać", "las", "podróż") – typing either English word is correct.
+aliases.push(["look for", "search"], ["forest", "wood"], ["journey", "trip"]);
+
+const equivalentAnswers = new Map();
+for (const group of aliases) {
+  const keys = group.map(answerKey);
+  for (const key of keys) {
+    if (!equivalentAnswers.has(key)) equivalentAnswers.set(key, new Set());
+    for (const other of keys) equivalentAnswers.get(key).add(other);
+  }
+}
+
 function isCorrectAnswer(input, target) {
-  const strip = (text) => normalize(text.replace(/['’]/g, "")).replace(/^to /, "");
-  const given = strip(input);
+  if (target === "'s") return /^['’]s$/i.test(input.trim());
+  const given = answerKey(input);
   if (!given) return false;
   const withoutNotes = target.replace(/\s*\([^)]*\)/g, "");
-  return [target, withoutNotes, ...withoutNotes.split(/[\/;]/), ...target.split(/[\/;]/)].some((variant) => strip(variant) === given);
+  const variants = [target, withoutNotes, ...withoutNotes.split(/[\/;]/), ...target.split(/[\/;]/)].map(answerKey);
+  return variants.some(key => key === given || equivalentAnswers.get(key)?.has(given));
+}
+
+// Reject distractors sharing even one accepted translation.
+function answersOverlap(a, b) {
+  const parts = text => text.replace(/\s*\([^)]*\)/g, "").split(/[\/;]/).map(x => x.trim()).filter(Boolean);
+  return parts(a).some(x => parts(b).some(y => isCorrectAnswer(x, y) || isCorrectAnswer(y, x)));
 }
 
 const markFor = (percent) => MARKS.find((entry) => percent >= entry.min);
@@ -204,9 +600,9 @@ function loadState() {
   const defaults = defaultState();
   try {
     const parsed = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-    if (!parsed) return defaults;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return defaults;
     const isObject = (value) => value && typeof value === "object" && !Array.isArray(value);
-    return {
+    const loaded = {
       settings: { ...defaults.settings, ...(isObject(parsed.settings) ? parsed.settings : {}) },
       custom: Array.isArray(parsed.custom) ? parsed.custom : [],
       cache: isObject(parsed.cache) ? parsed.cache : {},
@@ -222,6 +618,17 @@ function loadState() {
       shop: { ...defaults.shop, ...(isObject(parsed.shop) ? parsed.shop : {}) },
       stats: { ...defaults.stats, ...(isObject(parsed.stats) ? parsed.stats : {}) },
     };
+    // Repair malformed nested fields independently, retaining valid progress.
+    for (const key of ["words", "badges"]) if (!isObject(loaded.stats[key])) loaded.stats[key] = {};
+    if (!Array.isArray(loaded.stats.sessions)) loaded.stats.sessions = [];
+    loaded.stats.daily = { ...defaults.stats.daily, ...(isObject(loaded.stats.daily) ? loaded.stats.daily : {}) };
+    for (const key of ["charge", "plays", "scores"]) if (!isObject(loaded.games[key])) loaded.games[key] = {};
+    if (!Array.isArray(loaded.games.owned)) loaded.games.owned = [];
+    for (const key of ["topics", "grammarTopics"]) if (!Array.isArray(loaded.settings[key])) loaded.settings[key] = [];
+    for (const key of ["modes", "results"]) if (!Array.isArray(loaded.daily[key])) loaded.daily[key] = [];
+    if (!Array.isArray(loaded.shop.ids)) loaded.shop.ids = [];
+    loaded.custom = loaded.custom.filter(w => isObject(w) && typeof w.en === "string" && typeof w.pl === "string" && typeof w.id === "string");
+    return loaded;
   } catch {
     return defaults;
   }
@@ -275,6 +682,8 @@ const artFor = (en, topic = "") => WORD_ART[`${topic}:${pictureKey(en)}`] || WOR
 const emojiByEn = (en, topic = "") =>
   artFor(en, topic) || WORD_EMOJI[`${topic}:${pictureKey(en)}`] || WORD_EMOJI[pictureKey(en)] || "";
 const emojiFor = (word) => emojiByEn(word.en, word.topic);
+const NON_DIAGNOSTIC_PICTURES = new Set(["dark", "silver", "gold", "face", "magazine", "mum", "dad", "grandma", "grandpa", "teacher", "pupil", "family", "boy", "girl", "hello", "yes", "no", "thank you", "good night", "good morning", "congratulations", "good luck", "birthday", "christmas", "easter", "art", "maths", "history", "geography", "week", "hour", "morning", "evening", "champion", "music", "cinema", "film", "singing", "reading", "party", "shop", "supermarket", "restaurant", "museum", "theatre", "post office", "underground", "doctor", "cook", "artist", "scientist", "singer", "judge", "mechanic", "soldier", "energy", "experiment", "space", "link", "game", "video", "email", "hungry", "funny", "clever", "sleep", "clap", "sing", "dance", "eat", "drink", "walk", "look", "write", "wash", "buy", "love", "like", "think", "wake up", "go to bed", "invite", "dream", "fever", "vaccination", "recycle", "rubbish", "medicine", "happy", "sad", "angry", "tired", "hot", "cold", "ill", "insect", "hurricane", "fog", "wind", "sea", "grass", "planet", "park", "basketball", "golf", "money", "night", "water", "hair", "arm", "finger", "doll", "village", "city"]);
+const quizPicture = word => NON_DIAGNOSTIC_PICTURES.has(pictureKey(word.en)) ? "" : emojiFor(word);
 const hasArt = (word) => Boolean(artFor(word.en, word.topic));
 
 /** What kind of thing a word is: [icon, category label, question for picture exercises]. */
@@ -348,15 +757,23 @@ function pickWords(pool, count) {
     .map((entry) => entry.item);
 }
 
+// A distinct English form may still translate the Polish prompt correctly.
+function wordsConflict(a, b) {
+  return answersOverlap(a.en,b.en) || answersOverlap(a.pl,b.pl);
+}
+
 function pickDistractors(word, answerField, count, source = allWords()) {
+  if (count <= 0) return [];
   const seen = new Set([normalize(word[answerField])]);
   const candidates = shuffle(source.filter((other) => other.id !== word.id))
     .sort((a, b) => distractorScore(word, b, answerField) - distractorScore(word, a, answerField));
+  const selected = [word];
   const result = [];
   for (const candidate of candidates) {
     const key = normalize(candidate[answerField]);
-    if (seen.has(key)) continue;
+    if (seen.has(key) || selected.some(other => wordsConflict(candidate, other))) continue;
     seen.add(key);
+    selected.push(candidate);
     result.push(candidate[answerField]);
     if (result.length === count) break;
   }
@@ -399,10 +816,13 @@ const isStepUnlocked = (unit, index) => index === 0 || isStepPassed(unit.steps[i
 const unitPassedCount = (unit) => unit.steps.filter((entry) => isStepPassed(entry.id)).length;
 const isUnitDone = (unit) => unitPassedCount(unit) === unit.steps.length;
 const passThreshold = (exerciseCount) => Math.max(1, Math.round(exerciseCount * STEP_PASS_RATIO));
-const unitsForGrade = (grade) => PATH_UNITS.filter((unit) => unit.grade === grade);
+// Optional units keep their original IDs and share the existing progress store.
+const extraIds = new Set(["usedto", "conditional2", "reported"]);
+const unitsForGrade = (grade, extra = false) =>
+  PATH_UNITS.filter(unit => unit.grade === grade && extraIds.has(unit.id) === extra);
 
-/** "Brak dźwięku": exercises that need listening to the voice are left out. */
-const stepExercisesFor = (stepData) => (state.settings.noSound ? stepData.exercises.filter((exercise) => exercise.t !== "pic") : stepData.exercises);
+// Render silent picture prompts without changing the saved step or the source data.
+const stepExercisesFor = (stepData) => (state.settings.noSound ? stepData.exercises.map(ex => ex.t === "pic" ? {...ex, t:"visual"} : ex) : stepData.exercises);
 const isUnitAvailable = (unit) => unit.steps.some((stepData) => stepExercisesFor(stepData).length >= 3);
 const availableUnitsForGrade = (grade) => unitsForGrade(grade).filter(isUnitAvailable);
 
@@ -499,7 +919,7 @@ function checkBadges(context = {}) {
 // ====================================================================
 // Sound & speech
 // ====================================================================
-const speechAvailable = () => "speechSynthesis" in window;
+const speechAvailable = () => !state.settings.noSound && "speechSynthesis" in window;
 
 
 const speakButton = (text) =>

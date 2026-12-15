@@ -33,6 +33,21 @@ function ensureDailyTask() {
     state.daily = { day, grade, modes: seededShuffle(playable, `${day}|${grade}`).slice(0, DAILY_MAX_EXERCISES), results: [], done: false };
     saveState();
   }
+  // Keep the paid prefix when switching to silent mode mid-task.
+  if (!isStale && !task.done && state.settings.noSound && task.results.length) {
+    const finished = task.results.map(result => result.mode);
+    const pending = task.modes.slice(finished.length);
+    if (pending.some(id => modeById(id)?.needsAudio)) {
+      const used = new Set([...finished, ...pending]);
+      const spare = playable.filter(id => !used.has(id));
+      // Grade 0 has only two silent modes. A repeat is preferable to a blocked day.
+      const next = pending.map(id => modeById(id)?.needsAudio ? spare.shift() || playable[0] : id);
+      if (next.every(Boolean)) {
+        task.modes = [...finished, ...next];
+        saveState();
+      }
+    }
+  }
   return state.daily;
 }
 
@@ -49,7 +64,7 @@ function startDailyTask() {
     toast("Zadanie dnia już wykonane – jutro czeka nowe! 💎");
     return;
   }
-  workout = { queue: task.modes.filter((id) => !task.results.some((entry) => entry.mode === id)), results: [], daily: true };
+  workout = { queue: task.modes.slice(task.results.length), results: [], daily: true };
   startNextWorkoutBlock();
 }
 
