@@ -41,11 +41,14 @@ function render(keepScroll = false) {
     welcome: renderWelcome, home: renderHome, learn: renderLearn, unit: renderUnit, step: renderStepCard, add: renderAdd,
     stats: renderStats, settings: renderSettings, session: renderSessionFrame, result: renderResult,
     rewards: renderRewards, shop: renderShop, jokes: renderJokes, calendar: renderCalendar,
-    riddles: renderRiddles, games: renderGamesList, game: renderGame,
+    riddles: renderRiddles, games: renderGamesList, game: renderGame, guide: renderGuide,
   };
   renderers[view]();
   if (view !== "session" && view !== "game") app.insertAdjacentHTML("beforeend", footerHtml());
   scheduleSupportCheck();
+  setTimeout(showTutorialChooser, 450); // at every start, until "Nie pokazuj więcej"
+  setTimeout(maybeShowQuietNotice, 700);
+  setTimeout(maybeSuggestInstall, 1800);
   setMusicForView(view);
   updateMusicButton();
   window.scrollTo(0, keepScroll === true ? scrollY : 0);
@@ -55,7 +58,6 @@ function render(keepScroll = false) {
 function playResultSounds(isStep) {
   const { percent, passed, earned, goalReached } = session;
   setTimeout(() => sfx(isStep && passed ? "pass" : percent >= 85 ? "fanfare" : "click"), 300);
-  if (earned.length > 0) setTimeout(() => sfx("badge"), 1100);
   if (session.gemsEarned) setTimeout(() => sfx("gem"), 700);
   if (goalReached) setTimeout(() => sfx("goal"), 1800);
 }
@@ -90,7 +92,7 @@ const MODE_GROUPS = [
 ];
 
 function groupedModes(modes) {
-  const groups = MODE_GROUPS.map((group) => ({ title: state.settings.noSound ? group.title.replace("Patrz i słuchaj", "Obrazki i fiszki") : group.title, modes: modes.filter((mode) => group.ids.includes(mode.id)) }));
+  const groups = MODE_GROUPS.map((group) => ({ title: group.title, modes: modes.filter((mode) => group.ids.includes(mode.id)) }));
   const known = MODE_GROUPS.flatMap((group) => group.ids);
   groups[groups.length - 1].modes.push(...modes.filter((mode) => !known.includes(mode.id)));
   return groups.filter((group) => group.modes.length > 0);
@@ -167,17 +169,19 @@ function trainingOptionsHtml() {
         <select id="scopeSelect" data-setting="wordScope" data-rerender="1">
           <option value="own" ${settings.wordScope === "own" ? "selected" : ""}>Tylko ${esc(GRADE_INFO[grade].label.toLowerCase())}</option>
           <option value="upto" ${settings.wordScope === "upto" ? "selected" : ""}>Od początku do: ${esc(GRADE_INFO[grade].label.toLowerCase())}</option>
-        </select></div>
+        </select>
+        <button class="btn mat-open" data-action="materialOpen">📖 Podejrzyj materiał</button></div>
       <div class="grow"><label class="field" for="statusSelect">Które słowa</label>
         <select id="statusSelect" data-setting="status" data-rerender="1">
           ${STATUS_FILTERS.map((entry) => `<option value="${entry.id}" ${settings.status === entry.id ? "selected" : ""}>${entry.name}</option>`).join("")}
         </select></div>
-      ${grade >= 4 ? `<div class="grow"><label class="field" for="dirSelect">Kierunek</label>
+      ${grade >= 4 ? `<div class="grow"><label class="field" for="dirSelect">Tłumaczę</label>
         <select id="dirSelect" data-setting="direction" data-rerender="1">
-          <option value="mix" ${settings.direction === "mix" ? "selected" : ""}>Mieszany</option>
-          <option value="pl-en" ${settings.direction === "pl-en" ? "selected" : ""}>Polski → angielski</option>
-          <option value="en-pl" ${settings.direction === "en-pl" ? "selected" : ""}>Angielski → polski</option>
-        </select></div>` : ""}
+          <option value="mix" ${settings.direction === "mix" ? "selected" : ""}>Na zmianę</option>
+          <option value="en-pl" ${settings.direction === "en-pl" ? "selected" : ""}>Z angielskiego na polski</option>
+          <option value="pl-en" ${settings.direction === "pl-en" ? "selected" : ""}>Z polskiego na angielski</option>
+        </select>
+        <p class="muted small dir-hint">${settings.direction === "en-pl" ? "Łatwiej: widzisz angielskie słowo i mówisz, co znaczy." : settings.direction === "pl-en" ? `Trudniej: widzisz polskie słowo i ${g("sam", "sama", "samodzielnie")} przypominasz sobie angielskie.` : "Raz tak, raz tak – ćwiczysz rozumienie i przypominanie słów."}</p></div>` : ""}
     </div>
     <h3>Zbiory tematyczne</h3>
     <div class="topic-grid">
@@ -194,7 +198,7 @@ function trainingOptionsHtml() {
         <button class="chip ${settings.grammarTopics.length === 0 ? "active" : ""}" data-action="allGrammar">Wszystkie szkolne</button>
         ${sentenceUnits().map((unit) => `<button class="chip ${settings.grammarTopics.includes(unit.id) ? "active" : ""}" data-action="toggleGrammar" data-id="${unit.id}">${unit.icon} ${esc(unit.title)}${extraIds.has(unit.id) ? " (dodatkowe)" : ""}</button>`).join("")}
       </div>` : ""}
-    <p class="muted">Wybrano słów: <b>${getPool().length}</b> · długość ćwiczenia: ${sessionLength()}</p>`;
+    <p class="muted" id="poolInfo">Wybrano słów: <b>${getPool().length}</b> · długość ćwiczenia: ${sessionLength()}</p>`;
 }
 
 // ---------- Settings ----------
@@ -211,13 +215,19 @@ function renderSettings() {
       <h2>Profil</h2>
       <label class="field" for="nameInput">Imię</label>
       <input type="text" id="nameInput" data-setting="name" maxlength="20" value="${esc(settings.name)}" placeholder="Jak masz na imię?">
+      <label class="field" for="genderSelect">Rychu zwraca się do Ciebie jak do</label>
+      <select id="genderSelect" data-setting="gender" data-rerender="1">
+        <option value="auto" ${!["f", "m"].includes(settings.gender) ? "selected" : ""}>Automatycznie – po imieniu (${playerGender() === "f" ? "dziewczynki" : playerGender() === "m" ? "chłopca" : "jeszcze nie wiem"})</option>
+        <option value="f" ${settings.gender === "f" ? "selected" : ""}>Dziewczynki („zrobiłaś”, „gotowa”)</option>
+        <option value="m" ${settings.gender === "m" ? "selected" : ""}>Chłopca („zrobiłeś”, „gotowy”)</option>
+      </select>
       <label class="field">Klasa</label>
       <div class="grade-grid">${gradeButtons(currentGrade(), "setGrade")}</div>
       <p class="muted small">Zmiana klasy zmienia zakres słów, dostępne ćwiczenia i ścieżkę nauki.</p>
     </section>
     <section class="card">
-      <h2>Moje słowa</h2>
-      <p class="muted">Własne słowa (${state.custom.length}) ćwiczysz razem z resztą, w zbiorze „Moje słowa”.</p>
+      <h2>⭐ Dodane słowa</h2>
+      <p class="muted">Własne słowa (${state.custom.length}) ćwiczysz razem z resztą, w zbiorze „Dodane słowa” (pierwszy na liście zbiorów w Treningu).</p>
       <button class="btn" data-action="nav" data-view="add">➕ Dodaj lub usuń własne słowa</button>
     </section>
     <section class="card">
@@ -242,84 +252,36 @@ function renderSettings() {
       </select>
     </section>
     <section class="card">
+      <h2>📲 Aplikacja na telefonie i komputerze</h2>
+      ${installSectionHtml()}
+    </section>
+    <section class="card">
       <h2>Dźwięk</h2>
-      ${state.settings.noSound ? '<p class="muted">Tryb cichy jest aktywny. Poniższe ustawienia muzyki, efektów i lektora zostaną przywrócone po wyłączeniu ciszy.</p>' : ""}
-      <label class="check"><input type="checkbox" data-setting="music" ${settings.noSound ? "disabled" : ""} ${settings.music ? "checked" : ""}> Cicha muzyka w menu 🎵</label>
+      <label class="check"><input type="checkbox" data-setting="music" ${settings.music ? "checked" : ""}> Cicha muzyka w menu 🎵</label>
       <label class="field" for="volumeRange">Głośność muzyki: <b id="volumeLabel">${Math.round(settings.musicVolume * 100)}%</b></label>
-      <input type="range" id="volumeRange" data-setting="musicVolume" ${settings.noSound ? "disabled" : ""} min="0" max="100" step="5" value="${Math.round(settings.musicVolume * 100)}">
-      <label class="check" style="margin-top:14px"><input type="checkbox" data-setting="noSound" data-rerender="1" ${settings.noSound ? "checked" : ""}> 🔇 Brak dźwięku – wycisz muzykę, efekty i lektora. Ukryj Dyktando i Wskaż obrazek. W klasie 0 dopasowuj napisy do obrazków.</label>
-      <label class="check" style="margin-top:10px"><input type="checkbox" data-setting="sound" ${settings.noSound ? "disabled" : ""} ${settings.sound ? "checked" : ""}> Efekty dźwiękowe (kliknięcia, dobra / zła odpowiedź, nagrody)</label>
-      <label class="check" style="margin-top:10px"><input type="checkbox" data-setting="autoSpeak" ${settings.noSound ? "disabled" : ""} ${settings.autoSpeak ? "checked" : ""}> Automatycznie czytaj angielskie słowa</label>
+      <input type="range" id="volumeRange" data-setting="musicVolume" min="0" max="100" step="5" value="${Math.round(settings.musicVolume * 100)}">
+      <label class="check" style="margin-top:14px"><input type="checkbox" data-setting="noSound" ${settings.noSound ? "checked" : ""}> 🔇 Tryb cichy – wyłącz wszystkie dźwięki i ukryj ćwiczenia z lektorem (Wskaż obrazek, Dyktando i zadania „posłuchaj”). To samo co przycisk 🔊 u góry.</label>
+      <label class="check" style="margin-top:10px"><input type="checkbox" data-setting="sound" ${settings.sound ? "checked" : ""}> Efekty dźwiękowe (kliknięcia, dobra / zła odpowiedź, nagrody)</label>
+      <label class="check" style="margin-top:10px"><input type="checkbox" data-setting="autoSpeak" ${settings.autoSpeak ? "checked" : ""}> Automatycznie czytaj angielskie słowa</label>
       <p class="muted small">Przeglądarki włączają dźwięk dopiero po pierwszym dotknięciu ekranu. Czytane są tylko angielskie słowa.</p>
+      <button class="btn" data-action="testSpeech">🔊 Sprawdź lektora</button>
+      <p class="muted small" id="speechTest" role="status"></p>
     </section>
     <section class="card danger-zone">
       <h2>Zacznij od nowa</h2>
+      <h3>🧭 Przewodniki</h3>
+      <div class="row">
+        <button class="btn" data-action="startTutorial">🧒 Przewodnik dla dzieci</button>
+        <button class="btn" data-action="nav" data-view="guide">📘 Przewodnik dla rodziców</button>
+      </div>
+      <label class="check" style="margin-top:10px"><input type="checkbox" data-setting="tutorialChooser" ${settings.tutorialChooserOff ? "" : "checked"}> Pokazuj wybór przewodnika przy każdym uruchomieniu</label>
+      <h3>🗑️ Wyczyść profil</h3>
       <p class="muted">Usuwa imię, klasę, postępy, XP, odznaki, własne słowa i ustawienia z tego urządzenia. Nie da się tego cofnąć.</p>
       <button class="btn danger" data-action="resetProfile">🗑️ Wyczyść profil</button>
     </section>`;
 }
 
 // ---------- Stats ----------
-function renderStats() {
-  const { sessions } = state.stats;
-  const totalAnswers = sessions.reduce((sum, entry) => sum + entry.total, 0);
-  const totalCorrect = sessions.reduce((sum, entry) => sum + entry.correct, 0);
-  const recent = sessions.slice(-20);
-  const averageMark = recent.length > 0 ? (recent.reduce((sum, entry) => sum + entry.grade, 0) / recent.length).toFixed(1) : "–";
-  const accuracy = totalAnswers > 0 ? Math.round((totalCorrect / totalAnswers) * 100) : 0;
-  const words = allWords();
-  const level = levelInfo();
-  const hardWords = words.filter((word) => wordStat(word).bad > 0)
-    .sort((a, b) => (wordStat(b).bad - wordStat(b).ok) - (wordStat(a).bad - wordStat(a).ok)).slice(0, 8);
-
-  const modeRows = MODES.map((mode) => {
-    const modeSessions = sessions.filter((entry) => entry.mode === mode.id);
-    if (modeSessions.length === 0) return "";
-    const total = modeSessions.reduce((sum, entry) => sum + entry.total, 0);
-    const correct = modeSessions.reduce((sum, entry) => sum + entry.correct, 0);
-    const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
-    return `<div><span>${mode.icon} ${mode.name}</span> <span class="muted">· ${modeSessions.length} ćwiczeń · ${percent}%</span><div class="meter"><div style="width:${percent}%"></div></div></div>`;
-  }).join("");
-
-  const bars = sessions.slice(-12).map((entry) => {
-    const percent = entry.total > 0 ? Math.round((entry.correct / entry.total) * 100) : 0;
-    return `<div class="bar" style="height:${Math.max(percent, 18)}%" title="${new Date(entry.t).toLocaleDateString("pl-PL")}: ${percent}%">${entry.grade}</div>`;
-  }).join("");
-
-  const pathRows = GRADE_INFO.map((info) => {
-    const units = unitsForGrade(info.id);
-    const steps = units.reduce((sum, unit) => sum + unit.steps.length, 0);
-    const passed = units.reduce((sum, unit) => sum + unitPassedCount(unit), 0);
-    const percent = steps > 0 ? Math.round((passed / steps) * 100) : 0;
-    return `<div><span>${info.emoji} ${info.label}</span> <span class="muted">· ${passed}/${steps} kroków</span><div class="meter"><div style="width:${percent}%"></div></div></div>`;
-  }).join("");
-
-  app.innerHTML = `
-    <section class="card hero">${rychuBubble("happy", `Poziom ${level.level}: ${level.title}. Masz ${state.stats.xp} XP – tak trzymać!`, 84)}</section>
-    <section class="grid stat-grid">
-      <div class="card stat"><b>${sessions.length}</b>ćwiczeń</div>
-      <div class="card stat"><b>${accuracy}%</b>poprawnych</div>
-      <div class="card stat"><b>${averageMark}</b>średnia ocen</div>
-      <div class="card stat"><b>${currentStreak()}</b>dni z rzędu</div>
-      <div class="card stat"><b>${words.filter(isMastered).length}</b>opanowanych słów</div>
-    </section>
-    <section class="card"><h2>Odznaki</h2>
-      <div class="badge-grid">
-        ${BADGES.map((badge) => `<div class="medal ${state.stats.badges[badge.id] ? "earned" : ""}" title="${esc(badge.name)}"><span>${badge.icon}</span><small>${esc(badge.name)}</small></div>`).join("")}
-      </div>
-    </section>
-    <section class="card"><h2>Ostatnie oceny</h2>
-      ${bars ? `<div class="bars">${bars}</div>` : `<p class="muted">Zrób pierwsze ćwiczenie, a pojawi się tu wykres.</p>`}
-    </section>
-    ${modeRows ? `<section class="card"><h2>Skuteczność w ćwiczeniach</h2>${modeRows}</section>` : ""}
-    <section class="card"><h2>Ścieżka nauki</h2>${pathRows}</section>
-    <section class="card"><h2>Do powtórki</h2>
-      ${hardWords.length > 0
-        ? hardWords.map((word) => `<div class="word-item"><span><b>${esc(word.en)}</b> – ${esc(word.pl)}</span><span class="muted">błędy: ${wordStat(word).bad}</span></div>`).join("")
-        : `<p class="muted">Brak trudnych słów. Świetnie!</p>`}
-    </section>
-    <button class="btn danger" data-action="resetStats">Wyzeruj postępy</button>`;
-}
 
 // ---------- Result ----------
 function mistakeLabel(item) {
@@ -382,10 +344,25 @@ function renderResult() {
       <p>Poprawnie: <b>${session.correct}/${session.done}</b> (${percent}%) · <span class="xp-pill">+${session.xp} XP</span></p>
       ${session.gemsEarned ? `<div class="banner">💎 +${session.gemsEarned}${session.dailyBonus ? ` (w tym bonus ${session.dailyBonus})` : ""}</div>` : ""}
       ${session.dailyDone ? `<div class="banner">🎉 Zadanie dnia ukończone! Nagroda zapisana w kalendarzu.</div>` : ""}
+      ${session.chestOpened ? `<div class="banner">🧰 Skrzynia skarbów otwarta!</div>` : ""}
+      ${session.chestProgress && !session.chestOpened ? `<div class="banner">${extraChestLine()}</div>` : ""}
+      ${session.firstRewards ? `<div class="banner">🎁 W sklepiku czekają pierwsze nagrody: dowcip, zagadka i gierka!</div>`
+        : session.unlocked ? `<div class="banner">🔓 W sklepiku odblokowała się nowa nagroda!</div>` : ""}
       ${session.goalReached ? `<div class="banner">${esc(rychuLine("goalDone"))}</div>` : ""}
-      ${session.earned.length > 0 ? `<div class="banner badge-banner">Nowa odznaka: ${session.earned.map((badge) => `${badge.icon} ${esc(badge.name)}`).join(", ")}</div>` : ""}
+      ${session.earned.length > 0 ? `<div class="banner badge-banner">🏅 ${session.earned.length === 1 ? "Nowa odznaka" : "Nowe odznaki"}: ${session.earned.slice(0, 3).map((badge) => `${badge.icon} ${esc(badge.name)}`).join(", ")}${session.earned.length > 3 ? ` i jeszcze ${session.earned.length - 3}` : ""}
+        <button class="link" data-action="nav" data-view="stats">Zobacz</button></div>` : ""}
       ${workoutSummary}
       ${mistakes.length > 0 ? `<h3>Do powtórki:</h3><ul class="mistakes">${mistakes.map((item) => `<li>${mistakeLabel(item)}</li>`).join("")}</ul>` : `<p>Bez błędów! 🌟</p>`}
       <div class="row center">${buttons}</div>
     </section>`;
+  // rewards to collect: the chest (tap 3×) first, then each new badge (tap it)
+  if (!session.celebrated && (session.chestOpened || session.earned.length > 0)) {
+    session.celebrated = true;
+    // built now: the pupil may leave the result screen before the rewards appear
+    const rewards = [
+      ...(session.chestOpened ? [{ type: "chest", gems: EXTRA_CHEST_GEMS }] : []),
+      ...session.earned.map((badge) => ({ type: "badge", badge })),
+    ];
+    setTimeout(() => celebrate(rewards), 900);
+  }
 }

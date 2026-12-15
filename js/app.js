@@ -34,11 +34,18 @@ const actions = {
     });
   },
   finishWelcome: () => {
-    state.settings.name = $("#welcomeName").value.trim();
+    const typedName = $("#welcomeName").value.trim();
+    if (containsBadWord(typedName)) {
+      $("#welcomeName").value = "";
+      showBadWordsWarning();
+      return;
+    }
+    state.settings.name = typedName;
     applyGradeDefaults(welcomeDraft.grade);
     state.settings.onboarded = true;
     saveState();
     goTo("home");
+    showTutorialChooser(true); // children's tutorial or the guide for parents
   },
   setGrade: (element) => {
     applyGradeDefaults(Number(element.dataset.grade));
@@ -84,8 +91,8 @@ const actions = {
   testLock: () => { setTestUnlock(false); rerenderAdd(); },
   openCalendar: () => { calendarMonth = null; view = "calendar"; render(); },
   buyJoke: (element) => buyJoke(element.dataset.id),
-  revealJoke: (element) => { revealedJokes.add(element.dataset.id); render(); },
-  jokeLang: (element) => { const id = element.dataset.id; if (jokeOtherLanguage.has(id)) jokeOtherLanguage.delete(id); else jokeOtherLanguage.add(id); render(); },
+  revealJoke: (element) => { revealedJokes.add(element.dataset.id); render(true); }, // keep the scroll position
+  jokeLang: (element) => { const id = element.dataset.id; if (jokeOtherLanguage.has(id)) jokeOtherLanguage.delete(id); else jokeOtherLanguage.add(id); render(true); },
   speakJoke: (element) => speakJoke(element.dataset.id),
   calMonth: (element) => {
     const next = new Date(calendarMonth.year, calendarMonth.month + Number(element.dataset.dir), 1);
@@ -126,7 +133,7 @@ const actions = {
     else finishTyping(false);
   },
   speak: (element) => speak(element.dataset.text),
-  toggleMusic: () => toggleMusic(),
+  toggleMusic: () => toggleQuiet(),
 
   // ----- learning path -----
   learnGrade: (element) => { learnGrade = Number(element.dataset.grade); render(); },
@@ -147,11 +154,40 @@ const actions = {
   toggleLab: () => { labOpen = !labOpen; if (!labOpen) labUnlocked = false; rerenderAdd(); },
   lockLab: () => { labUnlocked = false; labOpen = false; rerenderAdd(); },
   acceptTerms: () => acceptTerms(),
-  openSupport: () => openSupportModal(true),
+  startTutorial: () => startTutorial(),
+  chooseTutorialKids: () => chooseTutorial("kids"),
+  chooseTutorialParents: () => chooseTutorial("parents"),
+  chooseTutorialNone: () => chooseTutorial("none"),
+  claimBadge: () => claimBadge(),
+  badWordsOk: () => closeBadWordsWarning(),
+  quietConfirm: () => confirmQuiet(),
+  speechWarnQuiet: () => { closeQuietModal("speechWarn"); setQuietMode(true); toast("🔇 Tryb cichy włączony"); },
+  speechWarnKeep: () => closeQuietModal("speechWarn"),
+  testSpeech: () => testSpeech(),
+  practiceCustom: () => practiceCustomWords(),
+  installNow: () => installNow(),
+  materialOpen: () => openMaterial(),
+  materialClose: () => closeMaterial(),
+  materialPrint: () => printMaterial(),
+  materialPracticeTopic: (element) => practiceMaterialTopic(element.dataset.id),
+  materialTab: (element) => { materialTab = element.dataset.tab; renderMaterial(); },
+  materialPractice: () => { closeMaterial(); workout = null; startSession("cards"); },
+  materialOpenUnit: (element) => { closeMaterial(); session = null; currentUnitId = element.dataset.id; view = "unit"; render(); },
+  installLater: () => installLater(),
+  installOpen: () => openInstallWindow(),
+  quietCancel: () => closeQuietModal("quietAsk"),
+  quietNoticeOk: () => closeQuietModal("quietNotice"),
+  quietNoticeSound: () => { closeQuietModal("quietNotice"); setQuietMode(false); toast("🔊 Dźwięk włączony"); },
+  tapChest: () => tapChest(),
+  toggleAllBadges: () => toggleAllBadges(),
+  statsRange: (element) => setStatsRange(Number(element.dataset.range)),
+  tutorialNext: () => nextTutorialStep(),
+  tutorialSkip: () => closeTutorial(true),
+  openSupport: () => openSupportModal(),
   showBlik: () => showBlik(),
   copyBlik: () => copyBlik(),
-  supportDonated: () => { writeSupportStatus("donated"); closeModal("supportModal"); toast("Dziękuję! ☕ Ta prośba już się nie pojawi."); },
-  supportDeclined: () => { writeSupportStatus("declined"); closeModal("supportModal"); },
+  supportDonated: () => confirmDonated(),
+  supportDeclined: () => declineSupport(),
   supportLater: () => closeModal("supportModal"),
   openLegal: () => openLegalModal(),
   closeLegal: () => closeModal("legalModal"),
@@ -195,6 +231,11 @@ document.addEventListener("submit", (event) => {
 function handleSettingChange(element) {
   const key = element.dataset.setting;
   const value = element.type === "checkbox" ? element.checked : element.type === "text" ? element.value.trim() : element.value;
+  if (key === "name" && containsBadWord(value)) { // a rude name is not saved
+    element.value = state.settings.name;
+    showBadWordsWarning();
+    return;
+  }
   state.settings[key] = ["sessionLength", "dailyGoal"].includes(key) ? Number(value) : key === "musicVolume" ? Number(value) / 100 : value;
   saveState();
   if (key === "music") {
@@ -207,10 +248,14 @@ function handleSettingChange(element) {
     const label = $("#volumeLabel");
     if (label) label.textContent = `${Math.round(state.settings.musicVolume * 100)}%`;
   }
+  if (key === "tutorialChooser") {
+    state.settings.tutorialChooserOff = !state.settings.tutorialChooser;
+    delete state.settings.tutorialChooser;
+    saveState();
+  }
   if (key === "noSound") {
-    if (state.settings.noSound) muteAll();
-    else startMusic(); // a fresh random track
-    updateMusicButton();
+    setQuietMode(state.settings.noSound); // the same as the speaker button in the top bar
+    toast(state.settings.noSound ? "🔇 Tryb cichy włączony – ćwiczenia z lektorem są ukryte" : "🔊 Dźwięk włączony – ćwiczenia z lektorem znów są dostępne");
   }
   if (key === "sound" && state.settings.sound) sfx("ok");
   if (element.dataset.rerender) render(true);
@@ -218,7 +263,6 @@ function handleSettingChange(element) {
 
 document.addEventListener("change", (event) => {
   if (event.target.dataset.setting) handleSettingChange(event.target);
-  if (event.target.id === "imageInput") handleImage(event.target.files[0]);
 });
 document.addEventListener("input", (event) => {
   if (["name", "musicVolume"].includes(event.target.dataset.setting)) handleSettingChange(event.target);
@@ -227,6 +271,7 @@ document.addEventListener("input", (event) => {
 startSupportTimer();
 const brandMascot = $("#brandMascot");
 if (brandMascot) brandMascot.innerHTML = rychuSvg("happy", 38);
+backfillBadges(); // first start with the new badges: the ones already deserved, quietly
 render();
 showIntroIfNeeded();
 

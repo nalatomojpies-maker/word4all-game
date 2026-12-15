@@ -1,45 +1,56 @@
 "use strict";
 
 /**
- * "Buy me a coffee" prompt, footer and legal information.
+ * "Buy me a coffee" invitation, footer and legal information. Addressed to parents and guardians, never to children.
  *
- * The prompt appears in menus only (never during an exercise) when the first of these happens:
- *  - 10 minutes of real use or 30% of the class path completed; afterwards again after every further hour of use.
- * The first two triggers fire once. The user's answer ("already donated" / "no") is kept under its own key,
- * so "Wyczyść profil" does not remove it. The phone number is stored encoded and is drawn on a canvas
- * only after a click, so simple scrapers cannot read it (a person can still copy it, obviously).
+ * - A window after 6, 16, 40, 60 and 90 finished exercises (in menus only, never during an exercise).
+ *   After 6 and 16: "Pokaż numer" + "Dalej"; later "Pokaż numer" / "Już postawiłem" / "Może później…".
+ *   "Już postawiłem" hides it for good.
+ * The answer and the launch count are kept under their own key, so "Wyczyść profil" does not remove them.
+ * The phone number is stored encoded and is drawn on a canvas only after a click, so simple scrapers cannot read it.
  */
 const SUPPORT_KEY = "wordol.support.v1";
 const SUPPORT_TICK_MS = 15000;
 const SUPPORT_IDLE_LIMIT_MS = 60000;
 const SUPPORT_CHECK_DELAY_MS = 1200;
+/** The banner shows after this many finished exercises (counted on this device, also across "Wyczyść profil"). */
+const SUPPORT_BANNER_AT = [6, 16, 40, 60, 90];
+/** The first two times only "Pokaż numer" and "Dalej"; from 40 on also "Już postawiłem" / "Może później…". */
+const SUPPORT_WINDOW_SIMPLE = [6, 16];
 const SUPPORT_QUIET_VIEWS = ["session", "result", "step", "welcome"];
-const AUTHOR_LINE = "Bartek SP5EOE";
+const AUTHOR_LINE = "Bartek";
+/** The author's invitation – in the welcome notice and in the banner that shows up now and then under the title bar. */
+const SHARE_TEXT = "Używaj, rozpowszechniaj, dziel się z innymi, a jeśli spodoba Ci się moja praca i chcesz zobaczyć więcej moich projektów, Twój rodzic lub opiekun może postawić mi kawę";
 const COPYRIGHT_YEAR = 2026;
 
 // ====================================================================
 // Persistent answer (survives "Wyczyść profil")
 // ====================================================================
-let supportStatusMemory = null;
+let supportStoreMemory = null;
 
-function supportStatus() {
-  if (supportStatusMemory) return supportStatusMemory;
+function readSupportStore() {
+  if (supportStoreMemory) return supportStoreMemory;
   try {
     const stored = JSON.parse(localStorage.getItem(SUPPORT_KEY) || "null");
-    return stored && stored.status ? stored.status : null;
+    supportStoreMemory = stored && typeof stored === "object" ? stored : {};
   } catch {
-    return null;
+    supportStoreMemory = {};
+  }
+  return supportStoreMemory;
+}
+
+function writeSupportStore(changes) {
+  supportStoreMemory = { ...readSupportStore(), ...changes };
+  try {
+    localStorage.setItem(SUPPORT_KEY, JSON.stringify(supportStoreMemory));
+  } catch {
+    /* storage blocked – remembered until the page is closed */
   }
 }
 
-function writeSupportStatus(status) {
-  supportStatusMemory = status;
-  try {
-    localStorage.setItem(SUPPORT_KEY, JSON.stringify({ status, at: Date.now() }));
-  } catch {
-    /* storage blocked – the choice is still remembered until the page is closed */
-  }
-}
+/** Only "donated" stops the invitation for good (older saves may still hold "declined", which no longer counts). */
+const hasDonated = () => readSupportStore().status === "donated";
+const writeSupportStatus = (status) => writeSupportStore({ status, at: Date.now() });
 
 // ====================================================================
 // Obfuscated phone number
@@ -126,23 +137,22 @@ const closeModal = (id) => {
   if (modal) modal.remove();
 };
 
-function openSupportModal(manual = false) {
+/** Opened by the user (footer, profile, banner "Postaw kawę"). */
+function openSupportModal() {
   if ($("#supportModal")) return;
-  const actions = manual
-    ? `<button class="btn primary" data-action="supportDonated">☕ Już postawiłem – dziękuję!</button>
-       <button class="btn" data-action="supportLater">Zamknij</button>`
-    : `<button class="btn primary" data-action="supportDonated">☕ Już postawiłem – dziękuję!</button>
-       <button class="btn" data-action="supportLater">🙂 Może później</button>
-       <button class="btn ghost" data-action="supportDeclined">Nie, słabo to widzę.</button>`;
+  const title = "Aplikacja jest w pełni darmowa ☕";
+  const text = "WORD4ALL jest i zawsze będzie w całości <b>darmowy</b>. Jeśli Ci się podoba, Twój <b>rodzic lub opiekun</b> może postawić autorowi kawę BLIKIEM na numer telefonu. To zupełnie dobrowolne.";
+  const actions = `<button class="btn primary" data-action="supportDonated">✔ Już postawiłem</button>
+       <button class="btn" data-action="supportLater">Zamknij</button>`;
   document.body.insertAdjacentHTML("beforeend", `
     <div class="modal-backdrop" id="supportModal" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
       <div class="modal">
         <div class="modal-rychu">${rychuSvg("cheer", 76)}</div>
-        <h2 id="supportTitle">Aplikacja jest w pełni darmowa ☕</h2>
-        <p>WORD4ALL jest i zawsze będzie w całości <b>darmowy</b>. Jeśli Ci się podoba i chcesz mnie wesprzeć, możesz <b>postawić mi kawę BLIKIEM na numer telefonu</b>. To zupełnie dobrowolne.</p>
+        <h2 id="supportTitle">${title}</h2>
+        <p>${text}</p>
         <div id="blikBox" class="blik-box"><button class="btn" data-action="showBlik">📱 Pokaż numer BLIK</button></div>
         <div class="modal-actions">${actions}</div>
-        <p class="small muted center-text">– Bartek SP5EOE</p>
+        <p class="small muted center-text">– ${AUTHOR_LINE}</p>
       </div>
     </div>`);
   const first = $("#supportModal .btn.primary");
@@ -176,7 +186,7 @@ function openLegalModal() {
         <ul>
           <li><b>Hosting:</b> aplikacja jest udostępniana przez GitHub Pages (GitHub, Inc.), który może zapisywać techniczne logi, np. adres IP (zob. polityka prywatności GitHub).</li>
           <li><b>Tłumaczenie własnych słów:</b> wpisane słowa są wysyłane do usługi MyMemory (translated.net).</li>
-          <li><b>OCR (funkcja eksperymentalna):</b> moduł Tesseract.js jest pobierany z sieci CDN jsDelivr; zdjęcie jest przetwarzane lokalnie w przeglądarce.</li>
+          <li><b>Dźwięki odpowiedzi:</b> melodyjki z zestawu „Music Jingles” autorstwa Kenney (kenney.nl), licencja CC0 (domena publiczna).</li>
           <li><b>Czytanie słów:</b> korzysta z syntezatora mowy przeglądarki lub urządzenia. Niektóre głosy (np. w Chrome) mogą działać przez internet.</li>
         </ul>
         <h3>Wsparcie autora</h3>
@@ -208,34 +218,91 @@ const footerHtml = () => `
 // ====================================================================
 // When to ask
 // ====================================================================
-function classPathProgress() {
-  const units = unitsForGrade(currentGrade());
-  const steps = units.reduce((sum, unit) => sum + unit.steps.length, 0);
-  const passed = units.reduce((sum, unit) => sum + unitPassedCount(unit), 0);
-  return steps > 0 ? passed / steps : 0;
+/** Called once when the app starts: counts launches (used by the install suggestion). */
+function countLaunch() {
+  const launches = (Number(readSupportStore().launches) || 0) + 1;
+  writeSupportStore({ launches });
 }
 
-const SUPPORT_REPEAT_S = 3600;
-const SUPPORT_TRIGGERS = [
-  { id: "t10", test: () => state.support.seconds >= 600 },
-  { id: "p30", test: () => classPathProgress() >= 0.3 },
-];
-
-function maybeShowSupport() {
-  if (supportStatus() || $("#supportModal") || $("#legalModal") || $("#introModal") || SUPPORT_QUIET_VIEWS.includes(view)) return;
-  const due = SUPPORT_TRIGGERS.filter((trigger) => !state.support.fired[trigger.id] && trigger.test());
-  const repeatDue = state.support.nextHourAt > 0 && state.support.seconds >= state.support.nextHourAt;
-  if (due.length === 0 && !repeatDue) return;
-  due.forEach((trigger) => { state.support.fired[trigger.id] = Date.now(); });
-  state.support.nextHourAt = state.support.seconds + SUPPORT_REPEAT_S; // the next reminder: after another hour of use
-  saveState();
-  openSupportModal();
+/** Called after every finished exercise. Older saves start from the exercises already done. */
+function countExerciseForSupport() {
+  const store = readSupportStore();
+  const done = Number.isFinite(store.exercises) ? store.exercises : Math.max(0, state.games.exercises - 1);
+  writeSupportStore({ exercises: done + 1 });
 }
 
-/** Counts only real use: the page is visible and the user touched it within the last minute. */
+/** The highest threshold reached and not answered yet (or null). */
+function dueBannerThreshold() {
+  const store = readSupportStore();
+  const exercises = Number.isFinite(store.exercises) ? store.exercises : state.games.exercises;
+  const answered = Array.isArray(store.bannerDone) ? store.bannerDone : [];
+  const due = SUPPORT_BANNER_AT.filter((threshold) => exercises >= threshold && !answered.includes(threshold));
+  return due.length ? due[due.length - 1] : null;
+}
+
+/** "Dalej" / "Może później…": this threshold (and any lower one) is done. */
+function markBannerAnswered() {
+  const threshold = dueBannerThreshold();
+  if (threshold === null) return;
+  const answered = Array.isArray(readSupportStore().bannerDone) ? readSupportStore().bannerDone : [];
+  writeSupportStore({ bannerDone: [...new Set([...answered, ...SUPPORT_BANNER_AT.filter((value) => value <= threshold)])] });
+}
+
+/** After every screen change: shows the banner in menus (on the chosen launches); hides it elsewhere. */
+function checkSupport() {
+  const busy = $(".modal-backdrop") || $("#tutorial") || $("#celebrate") || SUPPORT_QUIET_VIEWS.includes(view) || view === "game";
+  if (hasDonated() || busy) return;
+  const threshold = dueBannerThreshold();
+  if (threshold !== null) showSupportWindow(threshold);
+}
+
+/** The coffee window: after 6 and 16 exercises "Pokaż numer" + "Dalej"; later also "Już postawiłem" / "Może później…". */
+function showSupportWindow(threshold) {
+  if ($("#supportAsk")) return;
+  const firstTimes = SUPPORT_WINDOW_SIMPLE.includes(threshold);
+  document.body.insertAdjacentHTML("beforeend", `
+    <div class="modal-backdrop" id="supportAsk" role="dialog" aria-modal="true" aria-labelledby="supportAskTitle">
+      <div class="modal">
+        <div class="modal-rychu">${rychuSvg("cheer", 76)}</div>
+        <h2 id="supportAskTitle">Podoba Ci się aplikacja? Pokaż to rodzicowi/opiekunowi ☕</h2>
+        <p>${SHARE_TEXT} ❤️</p>
+        <p class="support-note">👨‍👩‍👧 To <b>dobrowolna i niezobowiązująca propozycja</b> skierowana <b>do rodzica lub opiekuna – nie do dziecka</b>. Kawa niczego nie odblokowuje, a aplikacja zawsze pozostaje w pełni darmowa.</p>
+        <div id="blikBox" class="blik-box"><button class="btn primary" data-action="showBlik">📱 Pokaż numer</button></div>
+        <div class="modal-actions">${firstTimes
+          ? `<button class="btn" data-action="supportDeclined">Dalej →</button>`
+          : `<button class="btn" data-action="supportDonated">✔ Już postawiłem</button>
+             <button class="btn ghost" data-action="supportDeclined">Może później…</button>`}
+        </div>
+        <p class="small muted center-text">– ${AUTHOR_LINE}</p>
+      </div>
+    </div>`);
+  setPageInert(true);
+  // "Pokaż numer" is the default choice: Enter presses it
+  $("#supportAsk [data-action='showBlik']").focus();
+}
+
+/** "Dalej" / "Może później…": closes the window until the next number of exercises is reached. */
+function declineSupport() {
+  markBannerAnswered();
+  closeModal("supportModal");
+  closeModal("supportAsk");
+  setPageInert(false);
+}
+
+/** "Już postawiłem": never ask again. */
+function confirmDonated() {
+  writeSupportStatus("donated");
+  closeModal("supportModal");
+  closeModal("supportAsk");
+  setPageInert(false);
+  toast("Dziękuję! ☕ Ta prośba już się nie pojawi.");
+}
+
+/** Counts real use time (the page is visible and touched within the last minute). */
 let lastActivityAt = Date.now();
 
 function startSupportTimer() {
+  countLaunch();
   ["pointerdown", "keydown", "scroll"].forEach((type) =>
     document.addEventListener(type, () => { lastActivityAt = Date.now(); }, { passive: true }));
   document.addEventListener("keydown", (event) => {
@@ -247,11 +314,10 @@ function startSupportTimer() {
     if (document.hidden || Date.now() - lastActivityAt > SUPPORT_IDLE_LIMIT_MS) return;
     state.support.seconds += SUPPORT_TICK_MS / 1000;
     saveState();
-    maybeShowSupport();
   }, SUPPORT_TICK_MS);
 }
 
-const scheduleSupportCheck = () => setTimeout(maybeShowSupport, SUPPORT_CHECK_DELAY_MS);
+const scheduleSupportCheck = () => setTimeout(checkSupport, SUPPORT_CHECK_DELAY_MS);
 
 // ====================================================================
 // Welcome notice ("Zanim zaczniesz") – shown until confirmed, again after "Wyczyść profil"
@@ -286,13 +352,14 @@ function openIntroModal() {
               <li><b>Bez ciasteczek, reklam i śledzenia.</b> Imię, klasa i postępy zostają tylko na Twoim urządzeniu.</li>
             </ul>
           </li>
-          <li><label class="check"><input type="checkbox" data-setting="noSound" ${state.settings.noSound ? "checked" : ""}> 🔇 <b>Brak dźwięku</b></label> Ćwicz bez słuchania, lektora, efektów i muzyki. Ustawienie możesz zmienić w Profilu.</li>
-          <li>☕ <b>Podoba Ci się?</b> Możesz postawić mi kawę BLIKIEM na numer telefonu. To zupełnie dobrowolne.
+          <li>🔇 <b>Nie masz dźwięku?</b> Włącz <i>tryb cichy</i> – przyciskiem 🔊 u góry albo w Profilu. Aplikacja wyciszy wszystko i ukryje ćwiczenia wymagające słuchania.</li>
+          <li>☕ ${SHARE_TEXT} ❤️
             <div id="blikBox" class="blik-box"><button class="btn" data-action="showBlik">📱 Pokaż numer BLIK</button></div>
           </li>
+          <li>👨‍👩‍👧 <b>Dla rodziców i opiekunów.</b> Szczegółowy <b>przewodnik dla rodziców</b> znajdziesz w <i>Profil → Zacznij od nowa</i>. W trakcie korzystania z aplikacji <b>kilka razy</b> może pojawić się <b>niezobowiązująca propozycja dobrowolnego postawienia kawy</b> autorowi. Jest skierowana <b>do rodziców i opiekunów, nie do dzieci</b>, niczego nie odblokowuje i można ją po prostu zamknąć.</li>
         </ul>
         <p class="small muted center-text"><button class="link" data-action="openLegal">Pełny regulamin, licencja i prywatność</button></p>
-        <div class="modal-actions"><button class="btn primary big" data-action="acceptTerms">✔ Zapoznałem się</button></div>
+        <div class="modal-actions"><button class="btn primary big" data-action="acceptTerms">✔ Rozumiem, zaczynamy</button></div>
       </div>
     </div>`);
   setPageInert(true);
@@ -302,10 +369,10 @@ function openIntroModal() {
 
 function acceptTerms() {
   state.settings.termsAccepted = TERMS_VERSION;
-  startMusic();
   saveState();
   closeModal("introModal");
   setPageInert(false);
+  scheduleSupportCheck();
 }
 
 function showIntroIfNeeded() {

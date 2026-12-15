@@ -38,17 +38,7 @@ function makeReverbImpulse(context) {
   return buffer;
 }
 
-function muteAll() {
-  stopMusic();
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  musicDuck = 1;
-  // Drop queued notes and the reverb tail as well as future effects.
-  if (audioCtx) audioCtx.close().catch(() => {});
-  audioCtx = musicGain = sfxGain = noiseBuffer = null;
-}
-
 function ensureAudio() {
-  if (state.settings.noSound || !termsAccepted()) return null;
   try {
     if (!audioCtx) {
       const Ctor = window.AudioContext || window.webkitAudioContext;
@@ -83,7 +73,7 @@ function ensureAudio() {
 
 function applyMusicGain(fast = false) {
   if (!audioCtx || !musicGain) return;
-  const target = state.settings.music && !state.settings.noSound && musicWanted ? state.settings.musicVolume * MUSIC_BASE_GAIN * musicDuck : 0;
+  const target = state.settings.music && !isQuiet() && musicWanted ? state.settings.musicVolume * MUSIC_BASE_GAIN * musicDuck : 0;
   try {
     musicGain.gain.setTargetAtTime(target, audioCtx.currentTime, fast ? 0.05 : 0.8);
   } catch {
@@ -94,6 +84,11 @@ function applyMusicGain(fast = false) {
 // ====================================================================
 // Sound effects
 // ====================================================================
+/** Quiet mode (the speaker button in the top bar) or "Brak dźwięku" in Profil: nothing makes a sound. */
+const isQuiet = () => Boolean(state.settings.quiet || state.settings.noSound);
+/** Effects (answer jingles, clicks, rewards, games) play only with "Efekty dźwiękowe" on and no quiet mode. */
+const effectsOn = () => state.settings.sound && !isQuiet();
+
 /** One enveloped tone on the effects bus. */
 function tone(frequency, delay, duration, type, volume) {
   const start = audioCtx.currentTime + delay;
@@ -114,7 +109,7 @@ const NOTE = { C5: 523.25, E5: 659.25, G5: 783.99, C6: 1046.5, E6: 1318.5, G6: 1
 
 /** A soft bell note (used by the "Powtórz melodię" game). */
 function playNote(frequency, duration = 0.4) {
-  if (!state.settings.sound || !ensureAudio()) return;
+  if (!effectsOn() || !ensureAudio()) return;
   try {
     tone(frequency, 0, duration, "sine", 0.16);
     tone(frequency * 2, 0, duration * 0.5, "sine", 0.035);
@@ -125,7 +120,7 @@ function playNote(frequency, duration = 0.4) {
 
 /** @param {"click"|"flip"|"ok"|"bad"|"pass"|"fanfare"|"badge"|"goal"|"gem"} name */
 function sfx(name) {
-  if (!state.settings.sound) return;
+  if (!effectsOn()) return;
   const ctx = ensureAudio();
   if (!ctx) return;
   try {
@@ -171,8 +166,60 @@ function sfx(name) {
   }
 }
 
-/** Correct / wrong answer sound (kept under the old name used by the exercises). */
-const beep = (isCorrect) => sfx(isCorrect ? "ok" : "bad");
+// ====================================================================
+// Answer jingles (short instrument melodies: Kenney "Music Jingles", CC0 – kenney.nl)
+// ====================================================================
+const ANSWER_SOUND_FILES = {
+  good: ["sounds/good-1.mp3", "sounds/good-2.mp3", "sounds/good-3.mp3", "sounds/good-4.mp3", "sounds/good-5.mp3"],
+  bad: ["sounds/bad-1.mp3", "sounds/bad-2.mp3", "sounds/bad-3.mp3", "sounds/bad-4.mp3", "sounds/bad-5.mp3"],
+};
+const ANSWER_SOUND_GAIN = 0.55;
+const answerBuffers = { good: [], bad: [] };
+const lastAnswerSound = { good: -1, bad: -1 };
+let answerSoundsLoading = false;
+
+/** Downloads and decodes the jingles once (after the first sound, when audio is allowed). */
+function loadAnswerSounds() {
+  if (answerSoundsLoading || !audioCtx) return;
+  answerSoundsLoading = true;
+  Object.entries(ANSWER_SOUND_FILES).forEach(([kind, files]) => files.forEach((file, index) => {
+    fetch(file)
+      .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(file))))
+      .then((data) => new Promise((resolve, reject) => audioCtx.decodeAudioData(data, resolve, reject)))
+      .then((buffer) => { answerBuffers[kind][index] = buffer; })
+      .catch(() => { /* missing file: the synthesised sound is used instead */ });
+  }));
+}
+
+/** Plays a random jingle of the kind (never the same one twice in a row); false when none is ready yet. */
+function playAnswerJingle(kind) {
+  const ready = answerBuffers[kind].map((buffer, index) => (buffer ? index : -1)).filter((index) => index >= 0);
+  if (ready.length === 0) return false;
+  const choices = ready.length > 1 ? ready.filter((index) => index !== lastAnswerSound[kind]) : ready;
+  const index = choices[Math.floor(Math.random() * choices.length)];
+  lastAnswerSound[kind] = index;
+  const source = audioCtx.createBufferSource();
+  const level = audioCtx.createGain();
+  source.buffer = answerBuffers[kind][index];
+  level.gain.value = ANSWER_SOUND_GAIN;
+  source.connect(level);
+  level.connect(sfxGain);
+  source.start();
+  return true;
+}
+
+/** Answer in an exercise: a happy jingle for a correct one, a sad one for a wrong one (random from five each). */
+function beep(isCorrect) {
+  if (!effectsOn()) return;
+  if (!ensureAudio()) return;
+  loadAnswerSounds();
+  try {
+    if (playAnswerJingle(isCorrect ? "good" : "bad")) return;
+  } catch {
+    /* fall back to the short synthesised sound below */
+  }
+  sfx(isCorrect ? "ok" : "bad");
+}
 
 // ====================================================================
 // Background music – five calm chill-out tracks (no bells, no percussion, slow and warm)
@@ -357,7 +404,7 @@ function scheduleMusic() {
 }
 
 function startMusic() {
-  if (!state.settings.music || state.settings.noSound) return;
+  if (!state.settings.music || isQuiet()) return;
   const ctx = ensureAudio();
   if (!ctx) return;
   if (!musicTimer) {
@@ -382,53 +429,128 @@ function setMusicForView(viewName) {
   applyMusicGain();
 }
 
+/** The speaker button in the top bar shows whether quiet mode is on. */
 function updateMusicButton() {
   const button = $("#musicBtn");
   if (!button) return;
-  const playing = state.settings.music && !state.settings.noSound;
-  button.textContent = playing ? "🎵" : "🔇";
-  button.classList.toggle("off", !playing);
-  button.setAttribute("aria-pressed", String(playing));
-  button.title = state.settings.noSound ? "Tryb cichy • zmień w Profilu" : playing && musicTimer ? `Muzyka: ${MUSIC_TRACKS[musicTrackIndex].name}` : "Muzyka w tle";
+  const quiet = isQuiet();
+  button.textContent = quiet ? "🔇" : "🔊";
+  button.classList.toggle("off", quiet);
+  button.setAttribute("aria-pressed", String(quiet));
+  button.setAttribute("aria-label", quiet ? "Tryb cichy włączony – włącz dźwięk" : "Włącz tryb cichy");
+  button.title = quiet ? "Tryb cichy: wszystkie dźwięki wyłączone" : "Tryb cichy (wyłącz wszystkie dźwięki)";
 }
 
 /** First user gesture: browsers allow audio only after it. */
 function unlockAudio() {
+  setTimeout(maybeWarnAboutSpeech, 400); // the reader can be tested only after a tap
+  if (isQuiet()) return;
   ensureAudio();
+  loadAnswerSounds(); // ready before the first answer
   if (state.settings.music) startMusic();
 }
 
-function toggleMusic() {
-  if (state.settings.noSound) {
-    toast("Włączony jest tryb „Brak dźwięku”. Wyłącz go w Profilu, aby słuchać muzyki.");
-    return;
-  }
-  state.settings.music = !state.settings.music;
+let quietNoticeShown = false;
+
+/**
+ * Quiet mode = "Brak dźwięku" in Profil (one setting, kept in both fields): no music, no effects,
+ * no reader – so the exercises that need the reader are hidden.
+ */
+function setQuietMode(on) {
+  quietNoticeShown = true; // the player has just chosen it – no reminder needed in this visit
+  state.settings.quiet = on;
+  state.settings.noSound = on;
   saveState();
-  if (state.settings.music) {
-    startMusic();
-    applyMusicGain();
-  } else {
+  if (on) {
     stopMusic();
+    if (speechAvailable()) speechSynthesis.cancel();
+    if (audioCtx) audioCtx.suspend(); // cuts off anything still playing
+  } else {
+    if (audioCtx) audioCtx.resume();
+    unlockAudio();
   }
   updateMusicButton();
+  if (view !== "session" && view !== "game") render(true); // the list of exercises changes
+}
+
+const QUIET_TEXT = "Nie wszystkie ćwiczenia są dostępne – ćwiczeń z lektorem (np. Wskaż obrazek, Dyktando, zadania „posłuchaj”) nie zrobisz.";
+
+function quietModalHtml(id, title, text, buttons) {
+  return `
+    <div class="modal-backdrop" id="${id}" role="dialog" aria-modal="true" aria-labelledby="${id}Title">
+      <div class="modal">
+        <div class="modal-rychu">${rychuSvg("happy", 70)}</div>
+        <h2 id="${id}Title">${title}</h2>
+        <p>${text}</p>
+        <div class="modal-actions">${buttons}</div>
+      </div>
+    </div>`;
+}
+
+function closeQuietModal(id) {
+  closeModal(id);
+  setPageInert(false);
+}
+
+/** The speaker button in the top bar. Switching quiet mode on first explains what it hides. */
+function toggleQuiet() {
+  if (isQuiet()) {
+    setQuietMode(false);
+    toast("🔊 Dźwięk włączony – ćwiczenia z lektorem znów są dostępne");
+    return;
+  }
+  if ($("#quietAsk")) return;
+  document.body.insertAdjacentHTML("beforeend", quietModalHtml("quietAsk", "🔇 Włączyć tryb cichy?",
+    `Wszystkie dźwięki zostaną wyłączone: muzyka, efekty i lektor. <b>Ukryte zostaną wszystkie ćwiczenia z lektorem</b> (np. Wskaż obrazek, Dyktando, zadania „posłuchaj”). W Profilu zaznaczy się opcja „Tryb cichy”.`,
+    `<button class="btn primary" data-action="quietConfirm">🔇 Włącz tryb cichy</button>
+     <button class="btn" data-action="quietCancel">Anuluj</button>`));
+  setPageInert(true);
+  $("#quietAsk .btn.primary").focus();
+}
+
+function confirmQuiet() {
+  closeQuietModal("quietAsk");
+  setQuietMode(true);
+  toast("🔇 Tryb cichy włączony");
+}
+
+/** Once per start of the app: a reminder that quiet mode is on. */
+
+function maybeShowQuietNotice() {
+  if (quietNoticeShown || !isQuiet()) return;
+  if (["welcome", "session", "game"].includes(view) || $(".modal-backdrop") || $("#tutorial") || $("#celebrate")) return;
+  quietNoticeShown = true;
+  document.body.insertAdjacentHTML("beforeend", quietModalHtml("quietNotice", "🔇 Włączony jest tryb cichy", QUIET_TEXT,
+    `<button class="btn primary" data-action="quietNoticeOk">OK</button>
+     <button class="btn" data-action="quietNoticeSound">🔊 Włącz dźwięk</button>`));
+  setPageInert(true);
+  $("#quietNotice .btn.primary").focus();
 }
 
 function pauseAudioWhenHidden() {
   if (!audioCtx) return;
   if (document.hidden) audioCtx.suspend();
-  else if (state.settings.music || state.settings.sound) audioCtx.resume();
+  else if (!isQuiet() && (state.settings.music || state.settings.sound)) audioCtx.resume();
 }
 
 // ====================================================================
 // Speech: English words (Polish messages are deliberately not read aloud)
 // ====================================================================
+let quietHintAt = 0;
+
 function speakText(text, lang, rate) {
-  if (!termsAccepted() || !speechAvailable() || !text) return;
+  if (!speechAvailable() || !text) return;
+  if (state.settings.quiet) {
+    if (Date.now() - quietHintAt > 20000) toast("🔇 Tryb cichy – lektor milczy. Włącz dźwięk przyciskiem 🔇 u góry.");
+    quietHintAt = Date.now();
+    return;
+  }
   try {
     speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang;
+    const voice = lang.startsWith("en") ? englishVoice() : null;
+    if (voice) utterance.voice = voice;
+    utterance.lang = voice ? voice.lang : lang;
     utterance.rate = rate;
     utterance.onstart = () => { musicDuck = 0.3; applyMusicGain(true); };
     const restore = () => { musicDuck = 1; applyMusicGain(); };
@@ -441,3 +563,111 @@ function speakText(text, lang, rate) {
 }
 
 const speak = (text) => speakText(text, "en-GB", isKidsMode() ? 0.75 : 0.85);
+
+// ====================================================================
+// Is the reader available on this device? (English voice + a silent test)
+// ====================================================================
+/** The best English voice: British first, then any English; local voices before network ones. */
+function englishVoice() {
+  if (!speechAvailable()) return null;
+  const voices = speechSynthesis.getVoices().filter((voice) => /^en([-_]|$)/i.test(voice.lang));
+  const score = (voice) => (/^en[-_]GB/i.test(voice.lang) ? 2 : 0) + (voice.localService ? 1 : 0);
+  return voices.sort((a, b) => score(b) - score(a))[0] || null;
+}
+
+/** The voice list often arrives a moment later (and on iPhone only after a tap). */
+function waitForVoices(timeoutMs = 2500) {
+  return new Promise((resolve) => {
+    if (!speechAvailable()) return resolve([]);
+    const now = speechSynthesis.getVoices();
+    if (now.length) return resolve(now);
+    const done = () => resolve(speechSynthesis.getVoices());
+    speechSynthesis.addEventListener("voiceschanged", done, { once: true });
+    setTimeout(done, timeoutMs);
+  });
+}
+
+/**
+ * Checks the reader without making a sound (volume 0).
+ * @returns {Promise<{status: "ok"|"no-api"|"no-voice"|"error"|"unknown", voice: SpeechSynthesisVoice|null, detail?: string}>}
+ * "unknown" = the browser did not let us test now (e.g. before the first tap) – never shown as a problem.
+ */
+async function checkSpeech({ audible = false } = {}) {
+  if (!speechAvailable()) return { status: "no-api", voice: null };
+  const voices = await waitForVoices();
+  const voice = englishVoice();
+  if (!voice) return { status: voices.length ? "no-voice" : "unknown", voice: null };
+  return new Promise((resolve) => {
+    let finished = false;
+    const finish = (result) => { if (!finished) { finished = true; resolve(result); } };
+    try {
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(audible ? "Hello! I am your English reader." : "hi");
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+      utterance.volume = audible ? 1 : 0;
+      utterance.rate = audible ? 0.9 : 2;
+      utterance.onstart = () => { if (!audible) { speechSynthesis.cancel(); finish({ status: "ok", voice }); } };
+      utterance.onend = () => finish({ status: "ok", voice });
+      utterance.onerror = (event) => finish(["not-allowed", "interrupted", "canceled"].includes(event.error)
+        ? (audible && event.error !== "not-allowed" ? { status: "ok", voice } : { status: "unknown", voice })
+        : { status: "error", voice, detail: event.error });
+      speechSynthesis.speak(utterance);
+      setTimeout(() => finish({ status: "unknown", voice }), audible ? 8000 : 3000);
+    } catch {
+      finish({ status: "error", voice });
+    }
+  });
+}
+
+const SPEECH_PROBLEMS = {
+  "no-api": "Ta przeglądarka nie ma lektora (syntezatora mowy).",
+  "no-voice": "Na tym urządzeniu nie ma angielskiego głosu lektora.",
+  error: "Lektor na tym urządzeniu nie działa (np. głos wymaga internetu albo jest wyłączony).",
+};
+
+/** After the first tap: if the reader certainly does not work, offer quiet mode (once per kind of problem). */
+let speechChecked = false;
+
+async function maybeWarnAboutSpeech() {
+  if (speechChecked || isQuiet()) return;
+  speechChecked = true;
+  const result = await checkSpeech();
+  if (!SPEECH_PROBLEMS[result.status]) {
+    if (state.settings.speechWarned) { delete state.settings.speechWarned; saveState(); }
+    return;
+  }
+  if (state.settings.speechWarned === result.status) return; // already told about this problem
+  const show = () => {
+    if ($(".modal-backdrop") || $("#tutorial") || $("#celebrate") || ["welcome", "session", "game"].includes(view)) {
+      setTimeout(show, 1500);
+      return;
+    }
+    state.settings.speechWarned = result.status;
+    saveState();
+    document.body.insertAdjacentHTML("beforeend", quietModalHtml("speechWarn", "🗣️ Lektor nie działa",
+      `${SPEECH_PROBLEMS[result.status]} Ćwiczenia z lektorem (Wskaż obrazek, Dyktando, zadania „posłuchaj”) mogą nie działać. Włączyć tryb cichy, który je ukryje?
+       <br><small class="muted">Możesz to sprawdzić później w Profilu → „Sprawdź lektora”.</small>`,
+      `<button class="btn primary" data-action="speechWarnQuiet">🔇 Włącz tryb cichy</button>
+       <button class="btn" data-action="speechWarnKeep">Zostaw</button>`));
+    setPageInert(true);
+    $("#speechWarn .btn.primary").focus();
+  };
+  show();
+}
+
+/** Profil → "Sprawdź lektora": reads a sentence aloud and says which voice was found. */
+async function testSpeech() {
+  const box = $("#speechTest");
+  if (!box) return;
+  if (isQuiet()) {
+    box.textContent = "🔇 Włączony jest tryb cichy – wyłącz go, żeby sprawdzić lektora.";
+    return;
+  }
+  box.textContent = "⏳ Sprawdzam…";
+  const result = await checkSpeech({ audible: true });
+  const name = result.voice ? `${result.voice.name} (${result.voice.lang})` : "";
+  box.textContent = result.status === "ok"
+    ? `✔ Lektor działa: ${name}. Czy słychać było zdanie po angielsku? Jeśli nie – sprawdź głośność urządzenia.`
+    : SPEECH_PROBLEMS[result.status] || `❔ Nie udało się sprawdzić lektora${name ? ` (głos: ${name})` : ""}. Spróbuj jeszcze raz.`;
+}

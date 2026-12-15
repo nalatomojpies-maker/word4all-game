@@ -19,7 +19,7 @@
   <header class="topbar">
     <div class="logo"><span id="brandMascot" class="brand-mascot"></span><span class="brand-text"><b>WORD4ALL</b></span></div>
     <button id="fsBtn" class="icon-btn" data-action="toggleFullscreen" aria-label="Pełny ekran">⛶</button>
-    <button id="musicBtn" class="icon-btn" data-action="toggleMusic" aria-label="Muzyka w tle" aria-pressed="true">🎵</button>
+    <button id="musicBtn" class="icon-btn" data-action="toggleMusic" aria-label="Włącz tryb cichy" aria-pressed="false">🔊</button>
     <nav class="nav" aria-label="Główna nawigacja">
       <button data-action="nav" data-view="home"><span class="ico">🏋️</span><span>Trening</span></button>
       <button data-action="nav" data-view="learn"><span class="ico">🎓</span><span>Nauka</span></button>
@@ -39,10 +39,11 @@
   <script src="js/path-mid.js"></script>
   <script src="js/path-upper.js"></script>
   <script src="js/dictionary.js"></script>
-  <script src="js/ocr.js"></script>
   <script src="js/core.js"></script>
+  <script src="js/badges.js"></script>
   <script src="js/rychu.js"></script>
   <script src="js/examples.js"></script>
+  <script src="js/badwords.js"></script>
   <script src="js/modes.js"></script>
   <script src="js/learn.js"></script>
   <script src="js/audio.js"></script>
@@ -52,7 +53,13 @@
   <script src="js/games.js"></script>
   <script src="js/shop.js"></script>
   <script src="js/views.js"></script>
+  <script src="js/stats.js"></script>
   <script src="js/addwords.js"></script>
+  <script src="js/material.js"></script>
+  <script src="js/guide.js"></script>
+  <script src="js/install.js"></script>
+  <script src="js/celebrate.js"></script>
+  <script src="js/tutorial.js"></script>
   <script src="js/app.js"></script>
   <script>
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

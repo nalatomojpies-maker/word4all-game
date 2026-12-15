@@ -9,7 +9,7 @@
 // Constants
 // ====================================================================
 const STORE_KEY = "wordol.v1";
-const CUSTOM_TOPIC = { id: "custom", name: "Moje słowa", icon: "⭐" };
+const CUSTOM_TOPIC = { id: "custom", name: "Dodane słowa", icon: "⭐" };
 const MAX_SAVED_SESSIONS = 200;
 const MAX_IMPORT_ENTRIES = 60;
 const XP_PER_CORRECT = 10;
@@ -24,6 +24,7 @@ const THEMES = [
   { id: "ocean", name: "Ocean", color: "#0891b2" },
   { id: "forest", name: "Las", color: "#3f8f3f" },
   { id: "candy", name: "Cukierek", color: "#e0489b" },
+  { id: "lowvision", name: "Dla niedowidzących", color: "#003f88" },
 ];
 const GRADE_INFO = [
   { id: 0, label: "Zerówka", age: "5–6 lat", emoji: "🧸" }, { id: 1, label: "Klasa 1", age: "7 lat", emoji: "🎒" },
@@ -578,18 +579,19 @@ function defaultState() {
   return {
     settings: {
       name: "", grade: 5, onboarded: false, theme: "light", sessionLength: 0, dailyGoal: 0, difficulty: "medium",
-      direction: "mix", sound: true, music: true, musicVolume: 0.3, noSound: false, autoSpeak: false, termsAccepted: 0, wordScope: "upto", status: "all", topics: [], grammarTopics: [],
+      direction: "mix", sound: true, quiet: false, gender: "auto", music: true, musicVolume: 0.3, noSound: false, autoSpeak: false, termsAccepted: 0, wordScope: "upto", status: "all", topics: [], grammarTopics: [],
     },
     custom: [],
     cache: {},
-    support: { seconds: 0, fired: {}, nextHourAt: 0 },
+    support: { seconds: 0 },
     gems: 0,
     daily: { day: "", grade: -1, modes: [], results: [], done: false },
     calendar: {},
     jokes: { owned: [] },
     riddles: { owned: [] },
     testUnlock: false,
-    games: { owned: [], exercises: 0, charge: {}, plays: {}, scores: {} },
+    games: { owned: [], exercises: 0, unlockProgress: 0, unlockToday: { day: "", count: 0 }, charge: {}, plays: {}, scores: {} },
+    extra: { day: "", exercises: 0, chests: 0 },
     shop: { day: "", ids: [] },
     path: {},
     stats: { words: {}, sessions: [], lastDay: "", streak: 0, xp: 0, correctTotal: 0, daily: { day: "", count: 0 }, badges: {} },
@@ -614,7 +616,13 @@ function loadState() {
       jokes: { owned: isObject(parsed.jokes) && Array.isArray(parsed.jokes.owned) ? parsed.jokes.owned : [] },
       testUnlock: parsed.testUnlock === true,
       riddles: { owned: isObject(parsed.riddles) && Array.isArray(parsed.riddles.owned) ? parsed.riddles.owned : [] },
-      games: { ...defaults.games, ...(isObject(parsed.games) ? parsed.games : {}) },
+      games: {
+        ...defaults.games,
+        ...(isObject(parsed.games) ? parsed.games : {}),
+        // Saves from before the daily unlock limit: unlocking continues from the old exercise count.
+        ...(isObject(parsed.games) && !Number.isFinite(parsed.games.unlockProgress) ? { unlockProgress: Number(parsed.games.exercises) || 0 } : {}),
+      },
+      extra: { ...defaults.extra, ...(isObject(parsed.extra) ? parsed.extra : {}) },
       shop: { ...defaults.shop, ...(isObject(parsed.shop) ? parsed.shop : {}) },
       stats: { ...defaults.stats, ...(isObject(parsed.stats) ? parsed.stats : {}) },
     };
@@ -635,13 +643,34 @@ function loadState() {
 }
 
 const state = loadState();
-if (!state.support.fired || typeof state.support.fired !== "object") state.support.fired = {};
 // One-time switch: the default word scope is now "from class 0 up to my class".
 if (!state.settings.scopeV2) {
   state.settings.wordScope = "upto";
   state.settings.scopeV2 = true;
 }
 if (!Array.isArray(state.games.owned)) state.games = defaultState().games;
+// the colour-blind theme became the low-vision theme (still colour-blind safe)
+if (state.settings.theme === "cvd") state.settings.theme = "lowvision";
+// quiet mode (top bar) and "Brak dźwięku" (Profil) are one option now
+if (state.settings.quiet || state.settings.noSound) { state.settings.quiet = true; state.settings.noSound = true; }
+if (!Number.isFinite(state.games.unlockProgress)) state.games.unlockProgress = Number(state.games.exercises) || 0;
+// Rewards unlock v2 (first Zadanie dnia → joke, riddle, game; then one every 2 exercises).
+// Players who already used the old system keep everything it had opened and continue from there.
+if (!state.games.unlockV2) {
+  const progress = state.games.unlockProgress;
+  const usedBefore = progress > 0 || Object.keys(state.calendar).length > 0 || state.jokes.owned.length + state.riddles.owned.length + state.games.owned.length > 0;
+  if (usedBefore) {
+    const oldSlots = 2 + 2 * Math.floor(progress / 3);
+    const oldPattern = ["joke", "riddle", "joke", "riddle", "game"];
+    const legacy = { joke: 0, riddle: 0, game: 0 };
+    for (let slot = 0; slot < oldSlots; slot++) legacy[oldPattern[slot % oldPattern.length]]++;
+    state.games.unlockLegacy = legacy;
+    state.games.unlockStarted = true;
+    state.games.unlockBase = progress;
+  }
+  state.games.unlockV2 = true;
+}
+if (!state.games.unlockToday || typeof state.games.unlockToday !== "object") state.games.unlockToday = { day: "", count: 0 };
 
 function saveState() {
   try {
@@ -697,7 +726,7 @@ const TOPIC_KIND = {
   verbs: ["🏃", "Czynność (czasownik)", "Jaka to czynność?"], adjectives: ["😊", "Cecha (przymiotnik)", "Jaka to cecha?"], nature: ["🌳", "Przyroda", "Co to jest w przyrodzie?"],
   tech: ["💻", "Technologia", "Co to za urządzenie?"], phrases: ["💬", "Zwrot", "Jaki to zwrot?"], health: ["🏥", "Zdrowie", "Co to jest?"],
   shopping: ["🛒", "Zakupy", "Co to jest?"], countries: ["🌍", "Kraj lub język", "Co to jest?"], environment: ["♻️", "Środowisko", "Co to jest?"],
-  science: ["🔬", "Nauka", "Co to jest?"], media: ["📺", "Media", "Co to jest?"], custom: ["⭐", "Moje słowo", "Co to jest?"],
+  science: ["🔬", "Nauka", "Co to jest?"], media: ["📺", "Media", "Co to jest?"], custom: ["⭐", "Dodane słowo", "Co to jest?"],
 };
 const topicKind = (topicId) => {
   const [icon, label, ask] = TOPIC_KIND[topicId] || ["📦", "Słowo", "Co to jest?"];
@@ -734,7 +763,7 @@ function wordsInScope() {
 
 function topicsInScope() {
   const topicIds = new Set(wordsInScope().map((word) => word.topic));
-  return [...WORDOL_TOPICS, CUSTOM_TOPIC].filter((topic) => topicIds.has(topic.id));
+  return [CUSTOM_TOPIC, ...WORDOL_TOPICS].filter((topic) => topicIds.has(topic.id)); // own words first
 }
 
 function getPool() {
@@ -822,7 +851,7 @@ const unitsForGrade = (grade, extra = false) =>
   PATH_UNITS.filter(unit => unit.grade === grade && extraIds.has(unit.id) === extra);
 
 // Render silent picture prompts without changing the saved step or the source data.
-const stepExercisesFor = (stepData) => (state.settings.noSound ? stepData.exercises.map(ex => ex.t === "pic" ? {...ex, t:"visual"} : ex) : stepData.exercises);
+const stepExercisesFor = (stepData) => (state.settings.noSound ? stepData.exercises.filter((exercise) => exercise.t !== "pic") : stepData.exercises);
 const isUnitAvailable = (unit) => unit.steps.some((stepData) => stepExercisesFor(stepData).length >= 3);
 const availableUnitsForGrade = (grade) => unitsForGrade(grade).filter(isUnitAvailable);
 
@@ -895,31 +924,10 @@ function touchStreak() {
   stats.lastDay = today;
 }
 
-const BADGES = [
-  { id: "first", icon: "🥉", name: "Pierwszy trening", test: () => state.stats.sessions.length >= 1 },
-  { id: "ten", icon: "🥈", name: "10 treningów", test: () => state.stats.sessions.length >= 10 },
-  { id: "fifty", icon: "🥇", name: "50 treningów", test: () => state.stats.sessions.length >= 50 },
-  { id: "streak3", icon: "🔥", name: "3 dni z rzędu", test: () => state.stats.streak >= 3 },
-  { id: "streak7", icon: "🌟", name: "7 dni z rzędu", test: () => state.stats.streak >= 7 },
-  { id: "perfect", icon: "💯", name: "Bezbłędny trening", test: (context) => Boolean(context.perfect) },
-  { id: "answers100", icon: "🎯", name: "100 dobrych odpowiedzi", test: () => state.stats.correctTotal >= 100 },
-  { id: "answers500", icon: "🚀", name: "500 dobrych odpowiedzi", test: () => state.stats.correctTotal >= 500 },
-  { id: "words50", icon: "🧠", name: "50 opanowanych słów", test: () => allWords().filter(isMastered).length >= 50 },
-  { id: "unit", icon: "🎓", name: "Ukończony temat", test: () => PATH_UNITS.some(isUnitDone) },
-  { id: "steps20", icon: "🪜", name: "20 kroków zaliczonych", test: () => Object.values(state.path).filter((entry) => entry.passed).length >= 20 },
-];
-
-/** @returns {Array<{id: string, icon: string, name: string}>} badges earned just now */
-function checkBadges(context = {}) {
-  const earned = BADGES.filter((badge) => !state.stats.badges[badge.id] && badge.test(context));
-  earned.forEach((badge) => { state.stats.badges[badge.id] = Date.now(); });
-  return earned;
-}
-
 // ====================================================================
 // Sound & speech
 // ====================================================================
-const speechAvailable = () => !state.settings.noSound && "speechSynthesis" in window;
+const speechAvailable = () => "speechSynthesis" in window;
 
 
 const speakButton = (text) =>

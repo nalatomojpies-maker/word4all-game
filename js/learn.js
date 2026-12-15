@@ -33,7 +33,7 @@ function renderLearn() {
       ${GRADE_INFO.map((entry) => `<button class="chip ${entry.id === grade ? "active" : ""}" data-action="learnGrade" data-grade="${entry.id}">${entry.emoji} ${entry.id === 0 ? "0" : entry.id}${entry.id === currentGrade() ? " ★" : ""}</button>`).join("")}
     </div>
     <p class="muted center-text">${info.label} · ścieżka szkolna · zaliczone kroki: <b>${passedSteps}/${totalSteps}</b></p>
-    ${grade === 0 && state.settings.noSound ? `<section class="card"><p>🔇 Tryb „Brak dźwięku” jest włączony. Dopasuj napis z karty do obrazka. Jeśli jeszcze nie czytasz, poproś o pomoc w rozpoznawaniu napisów.</p></section>` : ""}
+    ${units.length === 0 && state.settings.noSound ? `<section class="card"><p>🔇 Tryb „Brak dźwięku” jest włączony. Zadania tej klasy wymagają słuchania, więc są ukryte. Możesz wyłączyć tryb w Profilu.</p></section>` : ""}
     <section class="grid lessons">
       ${units.map((unit) => {
         const passed = unitPassedCount(unit);
@@ -180,9 +180,9 @@ function renderStepCard() {
     ? `<div class="vocab-grid">${cardData.vocab.words.map((word) => {
         const emoji = emojiByEn(word, cardData.vocab.topic);
         const base = BUILT_IN_WORDS.find((entry) => normalize(entry.en) === normalize(word));
-        return `<button class="vocab-tile" ${state.settings.noSound ? "disabled" : `data-action="speak" data-text="${esc(word)}" aria-label="Posłuchaj: ${esc(word)}"`}>
-          ${emoji ? `<span class="vt-emoji">${emoji}</span>` : ""}<span class="vt-word">${esc(word)}</span>${base ? `<small>${esc(base.pl)}</small>` : ""}${state.settings.noSound ? "" : '<span class="vt-speak">🔊</span>'}</button>`;
-      }).join("")}</div><p class="muted center-text">${state.settings.noSound ? "Zapamiętaj słowa i obrazki." : "Dotknij kafelka, aby posłuchać."} Potem sprawdź, co zapamiętałeś!</p>` : "";
+        return `<button class="vocab-tile" data-action="speak" data-text="${esc(word)}" aria-label="Posłuchaj: ${esc(word)}">
+          ${emoji ? `<span class="vt-emoji">${emoji}</span>` : ""}<span class="vt-word">${esc(word)}</span>${base ? `<small>${esc(base.pl)}</small>` : ""}<span class="vt-speak">🔊</span></button>`;
+      }).join("")}</div><p class="muted center-text">Dotknij kafelka, aby posłuchać. Potem sprawdź, ile już pamiętasz!</p>` : "";
 
   const table = cardData.table
     ? `<div class="table-wrap"><table class="ltable"><thead><tr>${cardData.table.head.map((cell) => `<th>${richText(cell)}</th>`).join("")}</tr></thead>

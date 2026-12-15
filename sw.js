@@ -1,12 +1,15 @@
 "use strict";
 
-// Bump CACHE_VERSION after every deployment so users get the new files.
-const CACHE_VERSION = "wordol-v53-1";
+// Network first: online users always get the newest files; the cache is only an offline fallback.
+// CACHE_VERSION only needs a bump when APP_SHELL changes.
+const CACHE_VERSION = "wordol-v22";
 const APP_SHELL = [
   "./", "index.html", "styles.css", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "js/data.js", "js/examples.js", "js/emoji.js", "js/art.js", "js/sentences.js", "js/path-young.js", "js/path-mid.js", "js/path-upper.js",
-  "js/dictionary.js", "js/ocr.js", "js/core.js", "js/rychu.js", "js/modes.js", "js/learn.js", "js/audio.js", "js/support.js", "js/jokes.js", "js/riddles.js", "js/games.js", "js/shop.js", "js/views.js",
-  "js/addwords.js", "js/app.js",
+  "js/dictionary.js", "js/core.js", "js/badges.js", "js/rychu.js", "js/badwords.js", "js/modes.js", "js/learn.js", "js/audio.js", "js/support.js", "js/jokes.js", "js/riddles.js", "js/games.js", "js/shop.js", "js/views.js", "js/stats.js",
+  "js/addwords.js", "js/material.js", "js/guide.js", "js/install.js", "js/celebrate.js", "js/tutorial.js", "js/app.js",
+  "sounds/good-1.mp3", "sounds/good-2.mp3", "sounds/good-3.mp3", "sounds/good-4.mp3", "sounds/good-5.mp3",
+  "sounds/bad-1.mp3", "sounds/bad-2.mp3", "sounds/bad-3.mp3", "sounds/bad-4.mp3", "sounds/bad-5.mp3",
 ];
 
 self.addEventListener("install", (event) => {
@@ -22,9 +25,21 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Same-origin files: cache first. External services (dictionary, OCR CDN) go straight to the network.
+// Same-origin files: network first (bypassing the HTTP cache), saved for offline use; cache only when offline.
+// External services (dictionary) go straight to the network.
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
-  event.respondWith(caches.open(CACHE_VERSION).then(cache => cache.match(event.request)).then((cached) => cached || fetch(event.request)));
+  event.respondWith(
+    fetch(event.request, { cache: "no-cache" })
+      .then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_VERSION).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request, { ignoreSearch: true })
+        .then((cached) => cached || (event.request.mode === "navigate" ? caches.match("index.html") : Response.error())))
+  );
 });

@@ -17,18 +17,18 @@ const GAME_AUTO_RETURN_MS = 4500;
 const EMOJI_FONT = `"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
 
 const GAMES = [
-  { id: "tictactoe", name: "Kółko i krzyżyk", icon: "⭕", desc: "3 partie z Rychu", start: (api) => startTicTacToe(api) },
+  { id: "tictactoe", name: "Kółko i krzyżyk", icon: "⭕", desc: "3 partie z Rychem", start: (api) => startTicTacToe(api) },
   { id: "bounce", name: "Odbijanka", icon: "🧱", desc: "Rozbijaj kolorowe klocki – 20 s", start: (api) => startBounce(api) },
   { id: "mosquito", name: "Komar i bańki", icon: "🦟", desc: "Zamknij muchy w bańkach – 20 s", start: (api) => startMosquito(api) },
   { id: "slingshot", name: "Jabłkowa proca", icon: "🍎", desc: "Traf jabłkiem w tarczę 3 razy", start: (api) => startSlingshot(api) },
   { id: "checkers", name: "Zagadka warcabowa", icon: "♟️", desc: "Zbij wszystkie pionki kilkoma skokami", start: (api) => startCheckers(api) },
-  { id: "traffic", name: "Bezpieczna jazda", icon: "🚗", desc: "Omijaj samochody – 20 s", start: (api) => startTraffic(api) },
+  { id: "traffic", name: "Wymijanie", icon: "🚗", desc: "Omijaj samochody – 20 s", start: (api) => startTraffic(api) },
   { id: "balloons", name: "Balonowy festyn", icon: "🎈", desc: "Przekłuwaj balony – 20 s", start: (api) => startBalloons(api) },
   { id: "caterpillar", name: "Głodna gąsienica", icon: "🐛", desc: "Zbieraj listki – 20 s", start: (api) => startCaterpillar(api) },
   { id: "frog", name: "Żabka przez drogę", icon: "🐸", desc: "Przeprowadź żabkę na drugą stronę – 20 s", start: (api) => startFrog(api) },
   { id: "fruits", name: "Łapanie owoców", icon: "🧺", desc: "Łap owoce, omijaj kamyki – 20 s", start: (api) => startFruits(api) },
   { id: "memorydash", name: "Memory na czas", icon: "🃏", desc: "Znajdź jak najwięcej par – 20 s", start: (api) => startMemoryDash(api) },
-  { id: "flight", name: "Lot Rychu", icon: "🦉", desc: "Przeleć przez bramki z chmurek – 20 s", start: (api) => startFlight(api) },
+  { id: "flight", name: "Lot Rycha", icon: "🦉", desc: "Przeleć przez bramki z chmurek – 20 s", start: (api) => startFlight(api) },
   { id: "melody", name: "Powtórz melodię", icon: "🔔", desc: "Zapamiętaj kolejność dzwoneczków", start: (api) => startMelody(api) },
   { id: "mole", name: "Kret mówi „cześć”", icon: "🥕", desc: "Przywitaj krety marchewką – 20 s", start: (api) => startMole(api) },
   { id: "maze", name: "Labirynt myszki", icon: "🧀", desc: "Doprowadź myszkę do sera – 20 s", start: (api) => startMaze(api) },
@@ -42,29 +42,55 @@ const gameById = (id) => GAMES.find((game) => game.id === id);
 // ====================================================================
 const isGameOwned = (id) => state.games.owned.includes(id);
 
-// ---------- slow unlocking: every 3 finished exercises open 2 more rewards ----------
-const UNLOCK_EVERY_EXERCISES = 3;
-const UNLOCK_PER_STEP = 2;
-const UNLOCK_AT_START = 2;
-/** Order in which reward "slots" open; games are the rarest. */
-const UNLOCK_PATTERN = ["joke", "riddle", "joke", "riddle", "game"];
+// ---------- unlocking rewards step by step ----------
+// The first Zadanie dnia opens the first joke, riddle and game. After that every 2 finished exercises open
+// one more reward, always in the order joke → riddle → game → joke → … At most 9 exercises a day count.
+const UNLOCK_EVERY_EXERCISES = 2;
+const UNLOCK_DAILY_MAX = 9;
+const UNLOCK_AT_START = 3;
+const UNLOCK_PATTERN = ["joke", "riddle", "game"];
 
-const unlockedSlots = (exercises) => UNLOCK_AT_START + UNLOCK_PER_STEP * Math.floor(exercises / UNLOCK_EVERY_EXERCISES);
+/** Has the first Zadanie dnia been done (so rewards started to open)? */
+const unlockStarted = () => Boolean(state.games.unlockStarted);
 
-/** How many rewards of a type ("joke" | "riddle" | "game") are unlocked after a number of exercises. */
-function unlockedCount(type, exercises = state.games.exercises) {
+/** Rewards opened so far (slots in UNLOCK_PATTERN order), counted from the moment unlocking started. */
+function unlockedSlots(exercises = state.games.unlockProgress) {
+  if (!unlockStarted()) return 0;
+  const start = state.games.unlockLegacy ? 0 : UNLOCK_AT_START; // players from the old system continue from what they had
+  return start + Math.floor(Math.max(0, exercises - (state.games.unlockBase || 0)) / UNLOCK_EVERY_EXERCISES);
+}
+
+/** How many rewards of a type ("joke" | "riddle" | "game") are open after a number of exercises. */
+function unlockedCount(type, exercises = state.games.unlockProgress) {
   const slots = unlockedSlots(exercises);
-  let count = 0;
+  let count = (state.games.unlockLegacy && state.games.unlockLegacy[type]) || 0;
   for (let slot = 0; slot < slots; slot++) if (UNLOCK_PATTERN[slot % UNLOCK_PATTERN.length] === type) count++;
   return count;
 }
 
-/** Exercises still needed until at least `needed` rewards of the type are unlocked. */
+/** Exercises still needed until at least `needed` rewards of the type are open (0 before the first Zadanie dnia). */
 function exercisesUntilUnlocked(type, needed) {
-  if (state.testUnlock) return 0;
-  let exercises = state.games.exercises;
-  while (unlockedCount(type, exercises) < needed) exercises++;
-  return exercises - state.games.exercises;
+  if (state.testUnlock || !unlockStarted()) return 0;
+  const start = Number(state.games.unlockProgress) || 0;
+  let exercises = start;
+  // Safety limit: needed rewards always open within a few hundred exercises; never loop forever.
+  while (unlockedCount(type, exercises) < needed && exercises - start < 10000) exercises++;
+  return exercises - start;
+}
+
+/** "po pierwszym Zadaniu dnia" or "za 4 ćwiczenia" – shown on padlocks and in messages. */
+function unlockWaitText(type, needed) {
+  if (!state.testUnlock && !unlockStarted()) return "po pierwszym Zadaniu dnia";
+  const missing = exercisesUntilUnlocked(type, needed);
+  return `za ${missing} ${exercisesWord(missing)}`;
+}
+
+/** Called when the first Zadanie dnia is done: the first joke, riddle and game open. */
+function startUnlocking() {
+  if (unlockStarted()) return false;
+  state.games.unlockStarted = true;
+  state.games.unlockBase = state.games.unlockProgress || 0;
+  return true;
 }
 
 /** May the pupil buy one more reward of this type? */
@@ -99,13 +125,29 @@ function countExerciseForGames() {
   state.games.exercises++;
 }
 
+/** Exercises that may still count towards unlocking today (0 = today's limit reached). */
+function unlockLeftToday() {
+  const today = state.games.unlockToday;
+  return today.day === todayIso() ? Math.max(0, UNLOCK_DAILY_MAX - today.count) : UNLOCK_DAILY_MAX;
+}
+
+/** Called after every finished exercise: moves unlocking on (within the daily limit). Returns true when new rewards opened. */
+function countExerciseForUnlock() {
+  if (unlockLeftToday() === 0) return false;
+  const day = todayIso();
+  if (state.games.unlockToday.day !== day) state.games.unlockToday = { day, count: 0 };
+  state.games.unlockToday.count++;
+  const before = unlockedSlots(state.games.unlockProgress);
+  state.games.unlockProgress++;
+  return unlockedSlots(state.games.unlockProgress) > before;
+}
+
 function buyGame(id) {
   const game = gameById(id);
   if (!game || isGameOwned(id)) return;
   if (!isGameUnlocked(id)) {
     sfx("bad");
-    const missing = exercisesUntilUnlocked("game", gameIndex(id) + 1);
-    toast(`🔒 Ta gierka odblokuje się za ${missing} ${exercisesWord(missing)}.`);
+    toast(`🔒 Ta gierka odblokuje się ${unlockWaitText("game", gameIndex(id) + 1)}.`);
     return;
   }
   if (state.gems < GAME_PRICE) {
@@ -118,6 +160,7 @@ function buyGame(id) {
   saveState();
   sfx("badge");
   toast(`🎮 Masz nową gierkę: ${game.name}!`);
+  setTimeout(announceBadges, 2500);
   render(true);
 }
 
@@ -128,12 +171,13 @@ let activeGame = null;
 function playGame(id) {
   if (!isGameReady(id)) {
     sfx("bad");
-    toast(isGameOwned(id) ? `Gierka się ładuje – zrób jeszcze ${exercisesToRecharge(id)} ćwiczenia.` : "Najpierw kup tę gierkę w sklepiku.");
+    toast(isGameOwned(id) ? `Gierka się ładuje – zrób jeszcze ${exercisesToRecharge(id)} ${exercisesWord(exercisesToRecharge(id))}.` : "Najpierw kup tę gierkę w sklepiku.");
     return;
   }
   if (!state.testUnlock) state.games.charge[id] = state.games.exercises;
   state.games.plays[id] = (state.games.plays[id] || 0) + 1;
   saveState();
+  setTimeout(announceBadges, 600);
   currentGameId = id;
   view = "game";
   render();
@@ -426,7 +470,7 @@ function startTicTacToe(api) {
     if (result === "X") { score.win++; sfx("pass"); }
     else if (result === "O") { score.lose++; sfx("flip"); }
     else { score.draw++; sfx("ok"); }
-    draw(result === "X" ? "Wygrałeś tę partię! 🎉" : result === "O" ? "Tym razem wygrał Rychu 🦉" : "Remis! 🤝");
+    draw(result === "X" ? g("Wygrałeś tę partię! 🎉", "Wygrałaś tę partię! 🎉", "Ta partia jest Twoja! 🎉") : result === "O" ? "Tym razem wygrał Rychu 🦉" : "Remis! 🤝");
     api.later(() => {
       if (round === ROUNDS) {
         api.finish(`Koniec! Wygrane: ${score.win}, remisy: ${score.draw}, przegrane: ${score.lose}.`, score.win * 3 + score.draw);
@@ -562,7 +606,7 @@ function startBounce(api) {
     }
     api.setInfo(`⏱ ${api.timeLeft} s · 🧱 ${score}`);
   });
-  api.countdown(GAME_SECONDS, () => api.finish(`Rozbiłeś ${score} klocków! 🧱`, score));
+  api.countdown(GAME_SECONDS, () => api.finish(g(`Rozbiłeś ${score} klocków! 🧱`, `Rozbiłaś ${score} klocków! 🧱`, `Rozbite klocki: ${score}! 🧱`), score));
   api.setHelp("Przesuwaj paletkę palcem, myszką albo strzałkami.");
   buildWall();
   resetBall();
@@ -986,12 +1030,12 @@ function startCheckers(api) {
     sfx("bad");
     if (tries >= 3) {
       points += captured;
-      draw(`Zbiłeś ${captured} z ${puzzle.target}. Przechodzimy dalej!`);
+      draw(g(`Zbiłeś ${captured} z ${puzzle.target}. Przechodzimy dalej!`, `Zbiłaś ${captured} z ${puzzle.target}. Przechodzimy dalej!`, `Zbite pionki: ${captured} z ${puzzle.target}. Przechodzimy dalej!`));
       nextPuzzle();
       return;
     }
     showHints = showHints || tries >= 2;
-    draw(`Zbiłeś ${captured}, a da się ${puzzle.target}. Spróbuj innej drogi!`);
+    draw(g(`Zbiłeś ${captured}, a da się ${puzzle.target}. Spróbuj innej drogi!`, `Zbiłaś ${captured}, a da się ${puzzle.target}. Spróbuj innej drogi!`, `Zbite pionki: ${captured}, a da się ${puzzle.target}. Spróbuj innej drogi!`));
     api.later(() => restart(tries >= 2 ? "Zielone pola prowadzą do najlepszego wyniku." : "Od nowa – szukaj dłuższej serii skoków."), 1400);
   }
 
@@ -1101,7 +1145,7 @@ function startTraffic(api) {
     }
     api.setInfo(`⏱ ${api.timeLeft} s · 🚗 ${passed}`);
   });
-  api.countdown(GAME_SECONDS, () => api.finish(`Wyminąłeś ${passed} aut${bumps === 0 ? " i ani razu się nie stuknąłeś! 🏆" : `. Stuknięcia: ${bumps}.`}`, Math.max(0, passed - bumps)));
+  api.countdown(GAME_SECONDS, () => api.finish(`${g("Wyminąłeś", "Wyminęłaś", "Wyminięte auta:")} ${passed} aut${bumps === 0 ? ` i ${g("ani razu się nie stuknąłeś", "ani razu się nie stuknęłaś", "ani jednego stuknięcia")}! 🏆` : `. Stuknięcia: ${bumps}.`}`, Math.max(0, passed - bumps)));
   api.setHelp("Dotknij pasa albo użyj strzałek, żeby zmienić pas.");
 }
 
@@ -1162,7 +1206,7 @@ function startBalloons(api) {
     });
     api.setInfo(`⏱ ${api.timeLeft} s · 🎈 ${score}`);
   });
-  api.countdown(GAME_SECONDS, () => api.finish(`Przekłułeś balony za ${score} punktów! 🎈`, score));
+  api.countdown(GAME_SECONDS, () => api.finish(g(`Przekłułeś balony za ${score} punktów! 🎈`, `Przekłułaś balony za ${score} punktów! 🎈`, `Balony przekłute za ${score} punktów! 🎈`), score));
   api.setHelp("Dotykaj balonów. Złoty balon ⭐ = 3 punkty.");
 }
 
@@ -1430,7 +1474,7 @@ function startFruits(api) {
     drawEmoji(ctx, "🧺", basket.x + wobble, basket.y, 46);
     api.setInfo(`⏱ ${api.timeLeft} s · 🍎 ${score}`);
   });
-  api.countdown(GAME_SECONDS, () => api.finish(`Złapałeś ${score} owoców! 🧺`, score));
+  api.countdown(GAME_SECONDS, () => api.finish(g(`Złapałeś ${score} owoców! 🧺`, `Złapałaś ${score} owoców! 🧺`, `Złapane owoce: ${score}! 🧺`), score));
   api.setHelp("Przesuwaj koszyk. Owoc = +1, kamyk = −1.");
 }
 
@@ -1484,7 +1528,7 @@ function startMemoryDash(api) {
     draw();
   });
   const infoTimer = setInterval(() => api.setInfo(`⏱ ${api.timeLeft} s · 🃏 ${pairs}`), 200);
-  api.countdown(GAME_SECONDS, () => { clearInterval(infoTimer); api.finish(`Znalazłeś ${pairs} par! 🃏`, pairs); });
+  api.countdown(GAME_SECONDS, () => { clearInterval(infoTimer); api.finish(g(`Znalazłeś ${pairs} par! 🃏`, `Znalazłaś ${pairs} par! 🃏`, `Znalezione pary: ${pairs}! 🃏`), pairs); });
   const stopBase = api.stop;
   api.stop = () => { clearInterval(infoTimer); stopBase(); };
   api.setHelp("Odkrywaj po dwie karty i szukaj par. Gdy znajdziesz wszystkie – nowa plansza!");
@@ -1641,7 +1685,7 @@ function startMelody(api) {
       listening = false;
       sfx("bad");
       message("Ups, inna kolejność!");
-      api.later(() => api.finish(`Zapamiętałeś melodię z ${best} dźwięków! 🔔`, best * 2), 700);
+      api.later(() => api.finish(g(`Zapamiętałeś melodię z ${best} dźwięków! 🔔`, `Zapamiętałaś melodię z ${best} dźwięków! 🔔`, `Zapamiętana melodia: ${best} dźwięków! 🔔`), best * 2), 700);
       return;
     }
     position++;
@@ -1712,7 +1756,7 @@ function startMole(api) {
     sfx("ok");
     draw();
   });
-  api.countdown(GAME_SECONDS, () => api.finish(`Przywitałeś ${score} kretów marchewką! 🥕`, score));
+  api.countdown(GAME_SECONDS, () => api.finish(g(`Przywitałeś ${score} kretów marchewką! 🥕`, `Przywitałaś ${score} kretów marchewką! 🥕`, `Przywitane krety: ${score}! 🥕`), score));
   api.setHelp("Gdy kret wychyli się z norki, dotknij go – dostanie marchewkę i się uśmiechnie.");
   draw();
   popUp();

@@ -255,6 +255,19 @@ function rychuReact(isCorrect) {
   }, 1300);
 }
 
+/** Typing exercises on a phone: while the on-screen keyboard is open, the bottom menu is hidden (it would sit on the keyboard). */
+function isTypingInStage() {
+  const field = document.activeElement;
+  return Boolean(field && field.matches && field.matches("#stage input[type='text'], #stage textarea"));
+}
+
+function updateKeyboardLayout() {
+  const typing = isTypingInStage();
+  document.body.classList.toggle("kb-open", typing); // the bottom menu would ride on top of the keyboard
+}
+
+["focusin", "focusout"].forEach((type) => document.addEventListener(type, () => setTimeout(updateKeyboardLayout, 50)));
+
 function record(item, isCorrect) {
   if (!item.isPath) {
     const stat = state.stats.words[item.id] || (state.stats.words[item.id] = { ok: 0, bad: 0 });
@@ -270,6 +283,7 @@ function record(item, isCorrect) {
     session.mistakes.push(item);
   }
   session.done++;
+  trackAnswerForBadges(isCorrect);
   rychuReact(isCorrect);
   countAnswerToday();
   updateProgressBar();
@@ -353,7 +367,9 @@ function mountTyping(word, answer, promptHtml, extra = {}, hintHtml = "") {
     </form>
     <button class="btn ghost" data-action="giveUp">Nie wiem</button>
     <div id="feedback" class="feedback"></div>`;
-  $("#typeInput").focus();
+  window.scrollTo(0, 0); // a new word: show it again (after an answer the page was scrolled down to Rychu)
+  $("#typeInput").focus({ preventScroll: true });
+  updateKeyboardLayout();
 }
 
 function submitTyping() {
@@ -868,8 +884,13 @@ function finishSession() {
   const stats = state.stats;
   stats.sessions.push({ t: Date.now(), mode: session.mode, total, correct: session.correct, grade: mark });
   stats.sessions = stats.sessions.slice(-MAX_SAVED_SESSIONS);
+  const previousDay = stats.lastDay;
   touchStreak();
-  if (session.done >= session.items.length) countExerciseForGames(); // finished exercises recharge the mini-games
+  if (session.done >= session.items.length) {
+    countExerciseForGames(); // finished exercises recharge the mini-games
+    countExerciseForSupport(); // …and bring the coffee banner closer (after 6, 16, 40, 60, 90)
+    session.unlocked = countExerciseForUnlock(); // …and slowly open new rewards in the shop
+  }
 
   const bonus = percent >= 85 ? 20 : percent >= 50 ? 10 : 5;
   stats.xp += bonus;
@@ -880,16 +901,23 @@ function finishSession() {
     const previous = state.path[session.stepId] || { best: 0, attempts: 0, passed: false };
     state.path[session.stepId] = { best: Math.max(previous.best, percent), attempts: previous.attempts + 1, passed: previous.passed || passed };
     session.passed = passed;
+    session.phoenix = passed && !previous.passed && previous.attempts > 0; // passed after an earlier failed try
   }
   const goal = dailyGoal();
   session.goalReached = answersToday() >= goal && answersToday() - total < goal;
-  session.earned = checkBadges({ perfect: percent === 100 && total >= 4 });
   session.percent = percent;
   session.mark = mark;
   if (workout && workout.daily) {
     if (session.done < session.items.length) workout = null; // left early: no reward
     else recordDailyResult(session);
+  } else if (session.done >= session.items.length) {
+    recordExtraExercise(session); // extra training fills the treasure chest
   }
+  // badges last, so that gems and chests from this exercise already count
+  const finished = session.done >= session.items.length;
+  session.earned = checkBadges(trackSessionForBadges({
+    finished, perfect: percent === 100 && total >= 4, total, goalReached: session.goalReached, phoenix: Boolean(session.phoenix), previousDay,
+  }));
   if (workout) workout.results.push({ mode: session.mode, correct: session.correct, done: total });
   saveState();
   view = "result";
