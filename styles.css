@@ -876,6 +876,8 @@ html[data-theme="lowvision"] body, html[data-theme="lowvision"] body.kids { font
 .mat-grade { margin: 12px 0 6px; }
 .mat-lesson { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); }
 .mat-lesson small { display: block; }
+.mat-extra { margin: 12px 0 0; }
+.mat-extra-tag { font-size: .75em; font-weight: 700; padding: 1px 7px; border-radius: 999px; color: var(--muted, inherit); border: 1px solid var(--border); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .mat-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 0 8px; }
 .mat-legend .mat-status { display: inline-grid; width: 18px; height: 18px; }

@@ -27,4 +27,4 @@ i wejść na `http://localhost:8000`.
 
 ---
 
-Autor: SP5EOE
+Autor: Bartek
